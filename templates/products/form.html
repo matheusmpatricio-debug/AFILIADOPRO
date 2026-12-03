@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Editar' if product else 'Novo' }} Produto - AfiliadoPro{% endblock %}
+{% block content %}
+<div class="py-4 px-4">
+    <div class="max-w-2xl mx-auto bg-gray-800 rounded-lg shadow">
+        <div class="px-4 py-3 border-b border-gray-700">
+            <h2 class="text-lg font-bold text-white">
+                {{ 'Editar' if product else 'Novo' }} Produto
+            </h2>
+            <p class="text-xs text-gray-400">
+                {{ 'Atualize as informações' if product else 'Cadastre um novo produto afiliado' }}
+            </p>
+        </div>
+        <form class="mt-4 px-4" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else '' }}">
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                    <label for="marketplace" class="block text-xs font-medium text-gray-400">Marketplace</label>
+                    <select name="marketplace" id="marketplace" required
+                            class="mt-1 block w-full rounded-md border-gray-600 bg-gray-700 text-white text-xs shadow-sm focus:border-primary focus:ring-primary">
+                        <option value="">Selecione...</option>
+                        <option value="Mercado Livre" {% if product and product.marketplace == 'Mercado Livre' %}selected{% endif %}>Mercado Livre</option>
+                        <option value="Shopee" {% if product and product.marketplace == 'Shopee' %}selected{% endif %}>Shopee</option>
+                        <option value="Amazon" {% if product and product.marketplace == 'Amazon' %}selected{% endif %}>Amazon</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="title" class="block text-xs font-medium text-gray-400">Título do Produto</label>
+                    <input type="text" name="title" id="title" required
+                           class="mt-1 block w-full rounded-md border-gray-600 bg-gray-700 text-white text-xs shadow-sm focus:border-primary focus:ring-primary"
+                           value="{{ product.title if product else '' }}" placeholder="Título do produto">
+                </div>
+
+                <div>
+                    <label for="external_id" class="block text-xs font-medium text-gray-400">ID Externo</label>
+                    <input type="text" name="external_id" id="external_id"
+                           class="mt-1 block w-full rounded-md border-gray-600 bg-gray-700 text-white text-xs shadow-sm focus:border-primary focus:ring-primary"
+                           value="{{ product.external_id if product else '' }}" placeholder="ID do produto no marketplace">
+                </div>
+
+                <div>
+                    <label for="price" class="block text-xs font-medium text-gray-400">Preço (R$)</label>
+                    <input type="number" name="price" id="price" step="0.01" min="0"
+                           class="mt-1 block w-full rounded-md border-gray-600 bg-gray-700 text-white text-xs shadow-sm focus:border-primary focus:ring-primary"
+                           value="{{ product.price if product else '' }}" placeholder="0.00">
+                </div>
+
+                <div>
+                    <label for="original_price" class="block text-xs font-medium text-gray-400">Preço Original (R$)</label>
+                    <input type="number" name="original_price" id="original_price" step="0.01" min="0"
+                           class="mt-1 block w-full rounded-md border-gray-600 bg-gray-700 text-white text-xs shadow-sm focus:border-primary focus:ring-primary"
+                           value="{{ product.original_price if product else '' }}" placeholder="Preço original">
+                </div>
+
+                <div>
+                    <label for="discount_pct" class="block text-xs font-medium text-gray-400">Desconto (%)</label>
+                    <input type="number" name="discount_pct" id="discount_pct" step="0.1" min="0" max="100"
+                           class="mt-1 block w-full rounded-md border-gray-600 bg-gray-700 text-white text-xs shadow-sm focus:border-primary focus:ring-primary"
+                           value="{{ product.discount_pct if product else '' }}" placeholder="ex: 15.5">
+                </div>
+
+                <div>
+                    <label for="product_url" class="block text-xs font-medium text-gray-400">URL do Produto</label>
+                    <input type="url" name="product_url" id="product_url"
+                           class="mt-1 block w-full rounded-md border-gray-600 bg-gray-700 text-white text-xs shadow-sm focus:border-primary focus:ring-primary"
+                           value="{{ product.product_url if product else '' }}" placeholder="https://...">
+                </div>
+
+                <div>
+                    <label for="affiliate_url" class="block text-xs font-medium text-gray-400">Link Afiliado</label>
+                    <input type="url" name="affiliate_url" id="affiliate_url"
+                           class="mt-1 block w-full rounded-md border-gray-600 bg-gray-700 text-white text-xs shadow-sm focus:border-primary focus:ring-primary"
+                           value="{{ product.affiliate_url if product else '' }}" placeholder="Link afiliado">
+                </div>
+
+                <div>
+                    <label for="category" class="block text-xs font-medium text-gray-400">Categoria</label>
+                    <input type="text" name="category" id="category"
+                           class="mt-1 block w-full rounded-md border-gray-600 bg-gray-700 text-white text-xs shadow-sm focus:border-primary focus:ring-primary"
+                           value="{{ product.category if product else '' }}" placeholder="ex: Tecnologia, Casa">
+                </div>
+
+                <div>
+                    <label for="rating" class="block text-xs font-medium text-gray-400">Avaliação</label>
+                    <input type="number" name="rating" id="rating" step="0.1" min="0" max="5"
+                           class="mt-1 block w-full rounded-md border-gray-600 bg-gray-700 text-white text-xs shadow-sm focus:border-primary focus:ring-primary"
+                           value="{{ product.rating if product else '' }}" placeholder="ex: 4.5">
+                </div>
+
+                <div>
+                    <label for="seller_name" class="block text-xs font-medium text-gray-400">Nome do Vendedor</label>
+                    <input type="text" name="seller_name" id="seller_name"
+                           class="mt-1 block w-full rounded-md border-gray-600 bg-gray-700 text-white text-xs shadow-sm focus:border-primary focus:ring-primary"
+                           value="{{ product.seller_name if product else '' }}" placeholder="Nome do vendedor">
+                </div>
+
+                <div>
+                    <label for="seller_reputation" class="block text-xs font-medium text-gray-400">Reputação do Vendedor</label>
+                    <input type="text" name="seller_reputation" id="seller_reputation"
+                           class="mt-1 block w-full rounded-md border-gray-600 bg-gray-700 text-white text-xs shadow-sm focus:border-primary focus:ring-primary"
+                           value="{{ product.seller_reputation if product else '' }}" placeholder="ex: 99.5%">
+                </div>
+
+                <div class="sm:col-span-2">
+                    <label for="free_shipping" class="block text-xs font-medium text-gray-400">Frete Grátis</label>
+                    <div class="mt-1 flex items-center">
+                        <input type="checkbox" name="free_shipping" id="free_shipping" value="1"
+                               {% if product and product.free_shipping %}checked{% endif %}
+                               class="h-4 w-4 rounded border-gray-600 bg-gray-700 text-primary">
+                        <label for="free_shipping" class="ml-2 text-sm text-gray-300">Sim</label>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="status" class="block text-xs font-medium text-gray-400">Status</label>
+                    <select name="status" id="status"
+                            class="mt-1 block w-full rounded-md border-gray-600 bg-gray-700 text-white text-xs shadow-sm focus:border-primary focus:ring-primary">
+                        <option value="candidato" {% if not product or product.status == 'candidato' %}selected{% endif %}>Candidato</option>
+                        <option value="aprovado" {% if product and product.status == 'aprovado' %}selected{% endif %}>Aprovado</option>
+                        <option value="publicado" {% if product and product.status == 'publicado' %}selected{% endif %}>Publicado</option>
+                        <option value="arquivado" {% if product and product.status == 'arquivado' %}selected{% endif %}>Arquivado</option>
+                        <option value="sem_estoque" {% if product and product.status == 'sem_estoque' %}selected{% endif %}>Sem Estoque</option>
+                        <option value="removido" {% if product and product.status == 'removido' %}selected{% endif %}>Removido</option>
+                        <option value="preco_alterado" {% if product and product.status == 'preco_alterado' %}selected{% endif %}>Preço Alterado</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="live_status" class="block text-xs font-medium text-gray-400">Status Online</label>
+                    <select name="live_status" id="live_status"
+                            class="mt-1 block w-full rounded-md border-gray-600 bg-gray-700 text-white text-xs shadow-sm focus:border-primary focus:ring-primary">
+                        <option value="ativo" {% if not product or product.live_status == 'ativo' %}selected{% endif %}>Ativo</option>
+                        <option value="sem_estoque" {% if product and product.live_status == 'sem_estoque' %}selected{% endif %}>Sem Estoque</option>
+                        <option value="removido" {% if product and product.live_status == 'removido' %}selected{% endif %}>Removido</option>
+                        <option value="preco_alterado" {% if product and product.live_status == 'preco_alterado' %}selected{% endif %}>Preço Alterado</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="score" class="block text-xs font-medium text-gray-400">Score de Performance</label>
+                    <input type="number" name="score" id="score" step="0.1" min="0" max="100"
+                           class="mt-1 block w-full rounded-md border-gray-600 bg-gray-700 text-white text-xs shadow-sm focus:border-primary focus:ring-primary"
+                           value="{{ product.score if product else '0' }}" placeholder="ex: 85.5">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 mt-3">
+                <div>
+                    <label for="reviews_count" class="block text-xs font-medium text-gray-400">Nº de Avaliações</label>
+                    <input type="number" name="reviews_count" id="reviews_count" min="0"
+                           class="mt-1 block w-full rounded-md border-gray-600 bg-gray-700 text-white text-xs shadow-sm focus:border-primary focus:ring-primary"
+                           value="{{ product.reviews_count if product else '0' }}" placeholder="0">
+                </div>
+
+                <div>
+                    <label for="sales_count" class="block text-xs font-medium text-gray-400">Nº de Vendas</label>
+                    <input type="number" name="sales_count" id="sales_count" min="0"
+                           class="mt-1 block w-full rounded-md border-gray-600 bg-gray-700 text-white text-xs shadow-sm focus:border-primary focus:ring-primary"
+                           value="{{ product.sales_count if product else '0' }}" placeholder="0">
+                </div>
+            </div>
+
+            <div class="pt-4">
+                <button type="submit"
+                        class="group relative w-full flex justify-center py-1.5 px-4 border border-transparent text-xs font-medium text-white bg-primary hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary">
+                    <span class="absolute left-0 inset-y-0 flex items-center">
+                        <svg class="h-4 w-4 text-blue-800" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 2L19 7"/>
+                        </svg>
+                    </span>
+                    {{ 'Atualizar' if product else 'Criar' }} Produto
+                </button>
+            </div>
+
+            <div class="text-center py-2">
+                <a href="{{ url_for('products.list_products') }}" class="text-xs text-gray-400 hover:text-gray-300">
+                    Voltar para a lista
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

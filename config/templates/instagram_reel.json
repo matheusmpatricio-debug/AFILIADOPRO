@@ -1,0 +1,15 @@
+{
+  "nome": "Instagram Reel (9:16)",
+  "tamanho": [1080, 1920],
+  "proporcao": "9:16",
+  "fundo": "#0A0A0A",
+  "fonte": "C:/Windows/Fonts/arial.ttf",
+  "elementos": {
+    "titulo": {"posicao": [24, 24], "fonte_tam": 60, "max_linhas": 3, "cor": "#FFFFFF"},
+    "imagem_produto": {"modo": "acento", "area": [160, 350, 920, 1220]},
+    "preco": {"posicao": [16, 1200], "fonte_tam": 66, "cor": "#FFFFFF", "prefixo": "R$ "},
+    "nota": {"posicao": [16, 1300], "fonte_tam": 34, "cor": "#B0B0B0"},
+    "cta": {"texto": "COMENTE 'QUERO'", "caixa": [300, 1730, 780, 1860], "fundo": "#00C3FF", "cor": "#000000", "fonte_tam": 46}
+  },
+  "observacoes": "Reel: 'COMENTE QUERO' e enviar vídeo hospedado com URL pública."
+}

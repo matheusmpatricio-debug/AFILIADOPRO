@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Reels - AfiliadoPro{% endblock %}
+{% block content %}
+<div class="space-y-4">
+    <h1 class="text-xl font-bold text-white">Publicar Reels</h1>
+
+    <div class="bg-gray-800 rounded-lg p-4">
+        <form id="reels-form" method="POST" action="{{ url_for('reels.publish') }}" enctype="multipart/form-data">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else '' }}">
+
+            <div class="space-y-4">
+                <div>
+                    <label for="video_url" class="block text-xs font-medium text-gray-400 mb-1">URL do Vídeo (hospedagem pública)</label>
+                    <div class="flex space-x-2">
+                        <input type="url" name="video_url" id="video_url"
+                               class="flex-1 rounded-md border-gray-600 bg-gray-700 text-white px-2 py-1.5 text-xs"
+                               placeholder="https://cdn.com/seu-video.mp4">
+                        <button type="button" id="preview-btn"
+                                class="px-3 py-1.5 bg-primary text-white rounded-md text-xs hover:bg-blue-600">
+                            Preview
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="product_id" class="block text-xs font-medium text-gray-400 mb-1">Produto Associado</label>
+                    <select name="product_id" id="product_id" required
+                            class="w-full rounded-md border-gray-600 bg-gray-700 text-white px-2 py-1.5 text-xs">
+                        <option value="">Selecione um produto...</option>
+                        {% for product in products %}
+                        <option value="{{ product.id }}">{{ product.title[:50] }}{% if product.title | length > 50 %}...{% endif %}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label for="caption" class="block text-xs font-medium text-gray-400 mb-1">Legenda</label>
+                    <textarea name="caption" id="caption" rows="3"
+                              class="w-full rounded-md border-gray-600 bg-gray-700 text-white px-2 py-1.5 text-xs"
+                              placeholder="Escreva a legenda do seu Reel...">{{ product.caption if product else '' }}</textarea>
+                </div>
+
+                <div>
+                    <label for="cover_url" class="block text-xs font-medium text-gray-400 mb-1">URL da Capa (opcional)</label>
+                    <input type="url" name="cover_url" id="cover_url"
+                           class="w-full rounded-md border-gray-600 bg-gray-700 text-white px-2 py-1.5 text-xs"
+                           placeholder="https://cdn.com/capas/seu-video.jpg">
+                </div>
+
+                <div>
+                    <label for="hashtags" class="block text-xs font-medium text-gray-400 mb-1">Hashtags (separa por espaço)</label>
+                    <input type="text" name="hashtags" id="hashtags"
+                           class="w-full rounded-md border-gray-600 bg-gray-700 text-white px-2 py-1.5 text-xs"
+                           value="#afiliado #oferta #desconto"
+                           placeholder="#afiliado #oferta #desconto">
+                </div>
+
+                <div class="bg-gray-700 rounded-md p-3">
+                    <label class="flex items-center">
+                        <input type="checkbox" name="include_affiliate_warning" id="include_affiliate_warning" checked
+                               class="h-3 w-3 rounded border-gray-600 bg-gray-700 text-primary">
+                        <span class="ml-2 text-xs text-gray-300">Incluir aviso de afiliado na legenda</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="pt-4 flex space-x-3">
+                <button type="submit"
+                        class="flex-1 py-1.5 px-3 bg-primary text-white rounded-md text-xs hover:bg-blue-600">
+                    Publicar Reel
+                </button>
+                <a href="{{ url_for('dashboard.index') }}"
+                   class="flex-1 inline-flex items-center justify-center rounded-md border border-gray-600 bg-gray-700 px-3 py-1.5 text-xs font-medium text-gray-300 hover:bg-gray-600">
+                    Cancelar
+                </a>
+            </div>
+        </form>
+
+        <div id="video-preview" class="mt-4">
+            <!-- Preview do vídeo será carregado aqui -->
+        </div>
+    </div>
+
+    <div class="bg-gray-800 rounded-lg p-4">
+        <h2 class="text-sm font-medium text-white mb-3">Reels Recentes</h2>
+        <div id="recent-reels">
+            <!-- Lista de reels recentes será carregada aqui -->
+            <p class="text-gray-400 text-xs text-center py-3">Nenhum Reel publicado recentemente.</p>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('preview-btn').addEventListener('click', function() {
+    const url = document.getElementById('video_url').value.trim();
+    if (url) {
+        const preview = document.getElementById('video-preview');
+        preview.innerHTML = `
+            <div class="bg-gray-700 rounded-md p-3">
+                <h3 class="text-xs font-medium text-white mb-2">Preview do Vídeo</h3>
+                <video controls style="max-width: 100%; border-radius: 4px;" src="${url}"></video>
+            </div>
+        `;
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Configurações - AfiliadoPro{% endblock %}
+{% block content %}
+<div class="space-y-4">
+    <h1 class="text-xl font-bold text-white">Configurações</h1>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <a href="{{ url_for('settings.instagram') }}" class="bg-gray-800 rounded-lg p-4 hover:bg-gray-700 transition-colors">
+            <div class="flex items-center">
+                <div class="flex-shrink-0">
+                    <svg class="h-5 w-5 text-pink-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6h-6v6h6zm0 0v-6m-6 0h6m6-6v6h-6v-6z"/>
+                    </svg>
+                </div>
+                <div class="ml-3">
+                    <h3 class="text-sm font-medium text-gray-400">Instagram</h3>
+                    <p class="text-xs text-gray-300">Integração e publicação</p>
+                </div>
+            </div>
+        </a>
+
+        <a href="{{ url_for('settings.webhooks_settings') }}" class="bg-gray-800 rounded-lg p-4 hover:bg-gray-700 transition-colors">
+            <div class="flex items-center">
+                <div class="flex-shrink-0">
+                    <svg class="h-5 w-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7 20l5.5-5.5A7.5 7.5 0 0115 10.5V20H5z"/>
+                    </svg>
+                </div>
+                <div class="ml-3">
+                    <h3 class="text-sm font-medium text-gray-400">Webhooks</h3>
+                    <p class="text-xs text-gray-300">Notificações em tempo real</p>
+                </div>
+            </div>
+        </a>
+
+        <a href="{{ url_for('settings.automation') }}" class="bg-gray-800 rounded-lg p-4 hover:bg-gray-700 transition-colors">
+            <div class="flex items-center">
+                <div class="flex-shrink-0">
+                    <svg class="h-5 w-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/>
+                    </svg>
+                </div>
+                <div class="ml-3">
+                    <h3 class="text-sm font-medium text-gray-400">Automação</h3>
+                    <p class="text-xs text-gray-300">Respostas automáticas</p>
+                </div>
+            </div>
+        </a>
+
+        <a href="{{ url_for('settings.api_keys') }}" class="bg-gray-800 rounded-lg p-4 hover:bg-gray-700 transition-colors">
+            <div class="flex items-center">
+                <div class="flex-shrink-0">
+                    <svg class="h-5 w-5 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-4-4H6a4 4 0 00-4 4v4h4"/>
+                    </svg>
+                </div>
+                <div class="ml-3">
+                    <h3 class="text-sm font-medium text-gray-400">Chaves de API</h3>
+                    <p class="text-xs text-gray-300">Integrações externas</p>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="bg-gray-800 rounded-lg p-4">
+        <h2 class="text-base font-medium text-white mb-3">API Keys</h2>
+        <p class="text-gray-400 text-xs mb-3">Configure suas chaves para integrar com Shopee, Instagram e Telegram.</p>
+
+        <div class="space-y-3">
+            <div class="flex items-center justify-between p-3 bg-gray-700 rounded-md">
+                <div>
+                    <h3 class="text-white font-medium text-sm">Shopee Affiliate</h3>
+                    <p class="text-xs text-gray-400">API oficial de afiliados Shopee</p>
+                </div>
+                <a href="{{ url_for('settings.api') }}" class="text-primary hover:text-blue-400 text-xs font-medium">
+                    Configurar →
+                </a>
+            </div>
+
+            <div class="flex items-center justify-between p-3 bg-gray-700 rounded-md">
+                <div>
+                    <h3 class="text-white font-medium text-sm">Instagram Graph API</h3>
+                    <p class="text-xs text-gray-400">Publicação automática de reels</p>
+                </div>
+                <a href="{{ url_for('settings.instagram') }}" class="text-primary hover:text-blue-400 text-xs font-medium">
+                    Configurar →
+                </a>
+            </div>
+
+            <div class="flex items-center justify-between p-3 bg-gray-700 rounded-md">
+                <div>
+                    <h3 class="text-white font-medium text-sm">Telegram Bot</h3>
+                    <p class="text-xs text-gray-400">Notificações e automação</p>
+                </div>
+                <a href="{{ url_for('settings.api') }}" class="text-primary hover:text-blue-400 text-xs font-medium">
+                    Configurar →
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

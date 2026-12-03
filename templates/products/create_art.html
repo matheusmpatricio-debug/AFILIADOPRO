@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Gerar Arte - AfiliadoPro{% endblock %}
+{% block content %}
+<div class="space-y-6">
+    <h1 class="text-2xl font-bold text-white">Criador de Artes</h1>
+
+    <div class="bg-gray-800 rounded-lg p-6">
+        <form id="art-form" method="POST" action="{{ url_for('artwork.generate') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else '' }}">
+
+            <div class="space-y-6">
+                <div>
+                    <label for="product_id" class="block text-sm font-medium text-gray-400 mb-2">Produto</label>
+                    <select name="product_id" id="product_id" required
+                            class="w-full rounded-md border-gray-600 bg-gray-700 text-white px-3 py-2">
+                        <option value="">Selecione um produto...</option>
+                        {% for product in products %}
+                        <option value="{{ product.id }}">{{ product.title[:60] }}{% if product.title | length > 60 %}...{% endif %}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                    <div>
+                        <label for="price_old" class="block text-sm font-medium text-gray-400 mb-2">Preço Antigo (R$)</label>
+                        <input type="number" name="price_old" id="price_old" step="0.01" min="0" required
+                               class="w-full rounded-md border-gray-600 bg-gray-700 text-white px-3 py-2"
+                               placeholder="Ex: 199.90">
+                    </div>
+                    <div>
+                        <label for="price_new" class="block text-sm font-medium text-gray-400 mb-2">Preço Novo (R$) ou %</label>
+                        <input type="text" name="price_new" id="price_new"
+                               class="w-full rounded-md border-gray-600 bg-gray-700 text-white px-3 py-2"
+                               placeholder="Ex: 149.90 ou 25% OFF">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="product_name" class="block text-sm font-medium text-gray-400 mb-2">Nome do Produto</label>
+                    <input type="text" name="product_name" id="product_name" required
+                           class="w-full rounded-md border-gray-600 bg-gray-700 text-white px-3 py-2"
+                           placeholder="Nome completo do produto">
+                </div>
+
+                <div>
+                    <label for="cta" class="block text-sm font-medium text-gray-400 mb-2">Call to Action</label>
+                    <select name="cta" id="cta"
+                            class="w-full rounded-md border-gray-600 bg-gray-700 text-white px-3 py-2">
+                        <option value="Clique no link e garanta agora!">Clique no link e garanta agora!</option>
+                        <option value="Aproveite essa oferta imperdível!">Aproveite essa oferta imperdível!</option>
+                        <option value="Não perca essa promoção!">Não perca essa promoção!</option>
+                        <option value="Compre já e economize dinheiro!">Compre já e economize dinheiro!</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-400 mb-2">Formato da Arte</label>
+                    <div class="space-y-2">
+                        <label class="flex items-center">
+                            <input type="radio" name="art_type" id="art_type_feed" value="feed" checked
+                                   class="h-4 w-4 rounded border-gray-600 bg-gray-700 text-primary">
+                            <span class="ml-2 text-gray-300">Feed (1080×1350)</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="radio" name="art_type" id="art_type_story" value="story"
+                                   class="h-4 w-4 rounded border-gray-600 bg-gray-700 text-primary">
+                            <span class="ml-2 text-gray-300">Story (1080×1920)</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-6">
+                <button type="submit"
+                        class="w-full py-2 px-4 bg-primary text-white rounded-md hover:bg-blue-600">
+                    Gerar Arte
+                </button>
+            </div>
+        </form>
+
+        <div id="art-preview" class="mt-6">
+            <!-- Preview da arte será carregado aqui -->
+        </div>
+    </div>
+
+    <div class="bg-gray-800 rounded-lg p-6">
+        <h2 class="text-lg font-medium text-white mb-4">Artes Geradas Recentemente</h2>
+        <div id="generated-arts">
+            <p class="text-gray-400 text-center py-4">Nenhuma arte gerada recentemente.</p>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('product_id').addEventListener('change', function() {
+    // Carregar dados do produto quando selecionado
+    const productId = this.value;
+    if (productId) {
+        // Aqui você pode adicionar a lógica de busca do produto via API
+        console.log('Produto selecionado:', productId);
+    }
+});
+</script>
+{% endblock %}

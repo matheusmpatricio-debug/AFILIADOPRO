@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}Automação - Settings - AfiliadoPro{% endblock %}
+{% block content %}
+<div class="space-y-6">
+    <div class="flex justify-between items-center">
+        <h1 class="text-2xl font-bold text-white">Automação</h1>
+        <a href="{{ url_for('settings.index') }}" class="text-gray-400 hover:text-white">
+            <svg class="h-5 w-5 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+            Voltar
+        </a>
+    </div>
+
+    <div class="bg-gray-800 rounded-lg p-6">
+        <form id="automation-form" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else '' }}">
+
+            <div class="space-y-6">
+                <div>
+                    <label class="flex items-center">
+                        <input type="checkbox" name="auto_enabled" id="auto_enabled"
+                               {% if config.auto_enabled %}checked{% endif %}
+                               class="h-4 w-4 rounded border-gray-600 bg-gray-700 text-primary">
+                        <span class="ml-2 text-gray-300">Habilitar auto-responder</span>
+                    </label>
+                </div>
+
+                <div>
+                    <label for="keywords" class="block text-sm font-medium text-gray-400 mb-2">Palavras-chave (separadas por vírgula)</label>
+                    <input type="text" name="keywords" id="keywords"
+                           class="w-full rounded-md border-gray-600 bg-gray-700 text-white px-3 py-2"
+                           value="{{ ','.join(config.keywords) if config.keywords else 'QUERO,EU QUERO,LINK,GOSTARIA,QUERO O,MANDA,ME MANDA' }}"
+                           placeholder="QUERO, LINK, GOSTARIA">
+                </div>
+
+                <div>
+                    <label for="no_link_msg" class="block text-sm font-medium text-gray-400 mb-2">Mensagem padrão (sem link válido)</label>
+                    <input type="text" name="no_link_msg" id="no_link_msg"
+                           class="w-full rounded-md border-gray-600 bg-gray-700 text-white px-3 py-2"
+                           value="{{ config.no_link_msg or 'Confira as ofertas fixadas no perfil! 💜' }}">
+                </div>
+
+                <div class="border-t border-gray-700 pt-6">
+                    <h3 class="text-lg font-medium text-white mb-4">Respostas Automáticas</h3>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label for="public_responses" class="block text-sm font-medium text-gray-400 mb-2">Respostas Públicas (com link)</label>
+                            <textarea name="public_responses" id="public_responses" rows="3"
+                                      class="w-full rounded-md border-gray-600 bg-gray-700 text-white px-3 py-2"
+                                      placeholder="Obrigado por comentar! Confira o artigo: {{link}}"
+            >{{ config.public_responses or 'Obrigado pela sua mensagem! Aqui está o link que você solicitou: {{link}}' }}</textarea>
+                        </div>
+
+                        <div>
+                            <label for="private_replies" class="block text-sm font-medium text-gray-400 mb-2">Replies Privados (sem link válido)</label>
+                            <textarea name="private_replies" id="private_replies" rows="3"
+                                      class="w-full rounded-md border-gray-600 bg-gray-700 text-white px-3 py-2"
+                                      placeholder="Não encontramos um link válido..."
+            >{{ config.private_replies or 'Não consegui encontrar um produto compatível. Tente novamente ou envie um link direto!' }}</textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="border-t border-gray-700 pt-6">
+                    <h3 class="text-lg font-medium text-white mb-4">Agendamento Automático</h3>
+
+                    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                        <div class="flex items-center">
+                            <input type="checkbox" name="publish_enabled" id="publish_enabled"
+                                   {% if config.publish_enabled %}checked{% endif %}
+                                   class="h-4 w-4 rounded border-gray-600 bg-gray-700 text-primary">
+                            <label class="ml-2 text-gray-300">Habilitar publicação automática</label>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-400 mb-2">Horário de publicação</label>
+                            <div class="flex items-center space-x-2">
+                                <input type="number" name="publish_hour" id="publish_hour" min="0" max="23"
+                                       class="w-16 rounded-md border-gray-600 bg-gray-700 text-white px-2 py-1 text-center"
+                                       value="{{ config.publish_hour or '12' }}">
+                                <span class="text-gray-400">:</span>
+                                <input type="number" name="publish_minute" id="publish_minute" min="0" max="59"
+                                       class="w-16 rounded-md border-gray-600 bg-gray-700 text-white px-2 py-1 text-center"
+                                       value="{{ config.publish_minute or '0' }}">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-6 flex space-x-4">
+                <button type="submit"
+                        class="px-6 py-2 bg-primary text-white rounded-md hover:bg-blue-600">
+                    Salvar Configurações
+                </button>
+            </div>
+        </form>
+
+        <div class="mt-6 pt-6 border-t border-gray-700">
+            <h3 class="text-sm font-medium text-gray-400 mb-2">Status Atual</h3>
+            <ul class="text-sm text-gray-300 space-y-1">
+                <li class="flex items-center">
+                    <span class="w-2 h-2 rounded-full {% if config.auto_enabled %}bg-green-400{% else %}bg-red-400{% endif %} mr-2"></span>
+                    Auto-responder: {% if config.auto_enabled %}Ativo{% else %}Desativado{% endif %}
+                </li>
+                <li class="flex items-center">
+                    <span class="w-2 h-2 rounded-full {% if config.publish_enabled %}bg-green-400{% else %}bg-gray-500{% endif %} mr-2"></span>
+                    Publicação automática: {% if config.publish_enabled %}Ativo ({{ config.publish_hour }}:{{ config.publish_minute }}){% else %}Desativado{% endif %}
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

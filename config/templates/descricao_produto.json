@@ -1,0 +1,28 @@
+{
+  "nome": "Descricao padrao de produto (post/story/reel/telegram)",
+  "frase_padrao": [
+    "Promoção sujeita a alteração conforme demanda e estoque. Disponibilidade limitada.",
+    "Preço e condições podem variar conforme a demanda e estoque.",
+    "Oferta por tempo limitado — verifique a página antes de comprar."
+  ],
+  "variacao": [
+    "Oferta por tempo limitado. Promoção pode sofrer alteração conforme demanda ou estoque.",
+    "Invista agora antes que o preço mude! A oferta é por tempo limitado.",
+    "Disponibilidade limitada e condições podem mudar conforme a demanda."
+  ],
+  "locale": {
+    "disponivel": "Disponível (enquanto durar o estoque)",
+    "promo": "Promoção válida até {data_fim}",
+    "afiliado": "*Posso receber comissão pelas compras feitas pelos links.*"
+  },
+  "exemplo": {
+    "complete": [
+      "🔥 Caneca Personalizada | R$ 19,90",
+      "Promoção por tempo limitado! Oferta pode sofrer alteração conforme demanda e estoque.",
+      "Comente 'QUERO' que eu te mando o link no direct! 💜",
+      "*Posso receber comissão pelas compras feitas pelos links.*",
+      "https://s.shopee.com.br/xxxx"
+    ]
+  },
+  "obs": "Aplicar na descricao de posts, reels, stories, messages do canal e DM."
+}

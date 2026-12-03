@@ -1,0 +1,61 @@
+{
+  "finalizado_em": "2026-11-26T21:58:00",
+  "posts": [
+    {
+      "post_id": 145473219191936,
+      "etiqueta": "oculos_espotivo-feed",
+      "canal": "instagram",
+      "status": "publicado",
+      "external_post_id": "18356034928282196",
+      "published_at": "2026-11-26T21:57:45.205957",
+      "erro": null,
+      "media": "D:\\HERMES\\PROJETOS\\afiliadopro\\assets\\arts\\campanha_20261126\\oculosepotivo2611_feed.jpg"
+    },
+    {
+      "post_id": 2711056748864,
+      "etiqueta": "oculos_espotivo-story",
+      "canal": "instagram_story",
+      "status": "publicado",
+      "external_post_id": "18345976912279983",
+      "published_at": "2026-11-26T21:57:58.197460",
+      "erro": null,
+      "media": "D:\\HERMES\\PROJETOS\\afiliadopro\\assets\\arts\\campanha_20261126\\oculosepotivo2611_story.jpg"
+    },
+    {
+      "post_id": 97985686472549,
+      "etiqueta": "oculos_espotivo-telegram",
+      "canal": "telegram",
+      "status": "publicado",
+      "external_post_id": "81",
+      "published_at": "2026-11-26T21:58:00.644562",
+      "erro": null,
+      "media": "D:\\HERMES\\PROJETOS\\afiliadopro\\assets\\arts\\campanha_20261126\\oculosepotivo2611_feed.jpg"
+    }
+  ],
+  "evidencias_api": {
+    "oculos_espotivo": {
+      "itemId": 46555441248,
+      "productName": "Óculos de Sol Espotivo Premium Edição Limitada Baixa Pace Ciclismo Corrida VerãoTendencia uv400",
+      "price": "74.99",
+      "priceMin": "74.99",
+      "priceMax": "74.99",
+      "sales": 164,
+      "ratingStar": "4.9",
+      "shopId": 1386775107,
+      "shopName": "Fortuna Sunglasses",
+      "productLink": "https://shopee.com.br/product/1386775107/46555441248",
+      "offerLink": "https://s.shopee.com.br/Lp78eIfJo",
+      "imageUrl": "https://cf.shopee.com.br/file/br-11134207-820mf-mn5w0chbbvnk63",
+      "commissionRate_api": 0.53,
+      "commission_pct": 53.0,
+      "validado_em": "2026-11-26T21:56:40",
+      "external_id": "1386775107_46555441248",
+      "anti_repeticao_15d": "OK",
+      "revalidado_para_publicacao": true
+    }
+  },
+  "bloqueados": [
+    "Copo One Piece 315997535_58257922705: publicado em 23/11/2026 (anti-repeticao 15d)",
+    "videogame: sem oferta de afiliado ativa na API"
+  ]
+}

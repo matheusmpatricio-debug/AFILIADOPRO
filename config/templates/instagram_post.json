@@ -1,0 +1,23 @@
+{
+  "nome": "Instagram Post (Feed)",
+  "tamanho": [1080, 1350],
+  "proporcao": "4:5",
+  "fundo": "#0F0F0F",
+  "paleta": {
+    "primaria": "#00C3FF",
+    "secundaria": "#121212",
+    "texto": "#FFFFFF",
+    "aviso": "#969696"
+  },
+  "fonte": "C:/Windows/Fonts/arial.ttf",
+  "elementos": {
+    "titulo":       {"posicao": [24, 24],   "fonte_tam": 40, "max_linhas": 3, "cor": "#FFFFFF"},
+    "imagem_produto": {"modo": "centro", "area": [48, 170, 1032, 1020], "opacity": 1.0},
+    "cta":          {"texto": "COMENTE 'QUERO'", "caixa": [280, 1030, 800, 1120], "fundo": "#00C3FF", "cor": "#000000", "fonte_tam": 46},
+    "preco":        {"posicao": [16, 1150], "fonte_tam": 64, "cor": "#FFFFFF", "prefixo": "R$ "},
+    "preco_antigo": {"posicao": [16, 1220], "fonte_tam": 36, "cor": "#787878", "riscado": true},
+    "nota":         {"posicao": [24, 1280], "fonte_tam": 30, "cor": "#FFFFFF", "prefixo": "⭐ "},
+    "aviso_afiliado": {"texto": "Posso receber comissão pelas compras feitas pelos links", "posicao": [24, 1310], "fonte_tam": 26, "cor": "#969696"}
+  },
+  "observacoes": "A foto do produto e obrigatoria. No Instagram, a imagem precisa estar em URL publica (o agente hospeda em catbox.moe)."
+}

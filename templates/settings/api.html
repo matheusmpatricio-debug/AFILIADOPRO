@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}Configurações de API - AfiliadoPro{% endblock %}
+{% block content %}
+<div class="py-4 px-4">
+    <h1 class="text-xl font-bold text-white mb-3">Configurações de API</h1>
+
+    <div class="bg-gray-800 rounded-lg shadow p-4">
+        <form id="api-settings-form" method="POST" action="{{ url_for('settings.save_api') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else '' }}">
+
+            <div class="space-y-3">
+                <!-- Shopee API -->
+                <div>
+                    <h2 class="text-sm font-medium text-white mb-2">Shopee Affiliate</h2>
+                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        <div>
+                            <label for="shope_app_id" class="block text-xs font-medium text-gray-400 mb-1">App ID</label>
+                            <input type="text" name="shope_app_id" id="shope_app_id"
+                                   class="w-full rounded-md border-gray-600 bg-gray-700 text-white px-2 py-1 text-xs"
+                                   value="{{ settings.shope_app_id or '' }}"
+                                   placeholder="Seu App ID da Shopee">
+                        </div>
+                        <div>
+                            <label for="shope_secret" class="block text-xs font-medium text-gray-400 mb-1">Secret Key</label>
+                            <input type="password" name="shope_secret" id="shope_secret"
+                                   class="w-full rounded-md border-gray-600 bg-gray-700 text-white px-2 py-1 text-xs"
+                                   value="{{ settings.shope_secret or '' }}"
+                                   placeholder="Sua Secret Key">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Instagram API -->
+                <div>
+                    <h2 class="text-sm font-medium text-white mb-2">Instagram/Meta</h2>
+                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        <div>
+                            <label for="meta_access_token" class="block text-xs font-medium text-gray-400 mb-1">Access Token</label>
+                            <input type="password" name="meta_access_token" id="meta_access_token"
+                                   class="w-full rounded-md border-gray-600 bg-gray-700 text-white px-2 py-1 text-xs"
+                                   value="{{ settings.meta_access_token or '' }}"
+                                   placeholder="Seu Access Token da Meta">
+                        </div>
+                        <div>
+                            <label for="instagram_business_id" class="block text-xs font-medium text-gray-400 mb-1">Instagram Business ID</label>
+                            <input type="text" name="instagram_business_id" id="instagram_business_id"
+                                   class="w-full rounded-md border-gray-600 bg-gray-700 text-white px-2 py-1 text-xs"
+                                   value="{{ settings.instagram_business_id or '' }}"
+                                   placeholder="ID do Business Account">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Telegram Bot -->
+                <div>
+                    <h2 class="text-sm font-medium text-white mb-2">Telegram Bot</h2>
+                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        <div>
+                            <label for="telegram_bot_token" class="block text-xs font-medium text-gray-400 mb-1">Bot Token</label>
+                            <input type="password" name="telegram_bot_token" id="telegram_bot_token"
+                                   class="w-full rounded-md border-gray-600 bg-gray-700 text-white px-2 py-1 text-xs"
+                                   value="{{ settings.telegram_bot_token or '' }}"
+                                   placeholder="Token do seu bot @BotFather">
+                        </div>
+                        <div>
+                            <label for="telegram_channel_id" class="block text-xs font-medium text-gray-400 mb-1">Channel ID</label>
+                            <input type="text" name="telegram_channel_id" id="telegram_channel_id"
+                                   class="w-full rounded-md border-gray-600 bg-gray-700 text-white px-2 py-1 text-xs"
+                                   value="{{ settings.telegram_channel_id or '' }}"
+                                   placeholder="@seu_canal">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-3">
+                <button type="submit"
+                        class="px-4 py-1.5 bg-primary text-white rounded-md text-xs font-medium hover:bg-blue-600">
+                    Salvar Configurações
+                </button>
+            </div>
+        </form>
+
+        <div class="mt-4 pt-4 border-t border-gray-700">
+            <button id="test-shopee" class="mr-2 px-3 py-0.5 bg-gray-700 text-gray-300 rounded text-xs hover:bg-gray-600">
+                Testar Shopee
+            </button>
+            <button id="test-instagram" class="px-3 py-0.5 bg-gray-700 text-gray-300 rounded text-xs hover:bg-gray-600">
+                Testar Instagram
+            </button>
+        </div>
+    </div>
+
+    <div class="bg-gray-800 rounded-lg shadow p-4 mt-4">
+        <h2 class="text-sm font-medium text-white mb-3">Status das APIs</h2>
+        <div id="api-status">
+            <!-- Status será carregado dinamicamente -->
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div class="bg-gray-700 rounded-md p-3 text-center">
+                    <div class="text-gray-400 mb-1 text-xs">Shopee</div>
+                    <div class="text-white text-xs" id="shopee-status">Não configurado</div>
+                </div>
+                <div class="bg-gray-700 rounded-md p-3 text-center">
+                    <div class="text-gray-400 mb-1 text-xs">Instagram</div>
+                    <div class="text-white text-xs" id="instagram-status">Não configurado</div>
+                </div>
+                <div class="bg-gray-700 rounded-md p-3 text-center">
+                    <div class="text-gray-400 mb-1 text-xs">Telegram</div>
+                    <div class="text-white text-xs" id="telegram-status">Não configurado</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('test-shopee').addEventListener('click', function() {
+    const token = document.getElementById('shopee_app_id').value;
+    if (token) {
+        alert('Testando conexão com Shopee...');
+    }
+});
+
+document.getElementById('test-instagram').addEventListener('click', function() {
+    const token = document.getElementById('meta_access_token').value;
+    if (token) {
+        alert('Testando conexão com Instagram...');
+    }
+});
+</script>
+{% endblock %}

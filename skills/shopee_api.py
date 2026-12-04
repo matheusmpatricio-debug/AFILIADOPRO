@@ -70,8 +70,37 @@ OFFER_FIELDS = ("productName imageUrl ratingStar shopId shopName "
 
 
 def credentials():
-    """Retorna (app_id, secret) do ambiente/.env."""
-    return os.environ.get("SHOPEE_APP_ID", ""), os.environ.get("SHOPEE_SECRET", "")
+    """Retorna (app_id, secret) do ambiente/.env ou do banco de dados.
+
+    Primeiro tenta ler do .env (variáveis de ambiente), depois do banco de dados
+    (tabela settings). Isso permite que as credenciais sejam configuradas via
+    interface web e ainda funcionem no sistema.
+    """
+    # Primeiro tenta ambiente (prioridade alta para desenvolvimento)
+    app_id = os.environ.get("SHOPEE_APP_ID", "")
+    secret = os.environ.get("SHOPEE_SECRET", "")
+
+    # Se não estiver no ambiente, tenta o banco de dados
+    if not app_id or not secret:
+        try:
+            import sqlite3
+            import os as os_path
+            db_path = os_path.join(os_path.dirname(os_path.dirname(os_path.abspath(__file__))),
+                                   "database", "afiliadopro.db")
+            if os_path.exists(db_path):
+                conn = sqlite3.connect(db_path)
+                conn.row_factory = sqlite3.Row
+                cursor = conn.execute("SELECT key, value FROM settings")
+                for row in cursor.fetchall():
+                    if row['key'] == 'SHOPEE_APP_ID':
+                        app_id = row['value']
+                    elif row['key'] == 'SHOPEE_SECRET':
+                        secret = row['value']
+                conn.close()
+        except Exception:
+            pass
+
+    return app_id, secret
 
 
 def _sign(app_id, secret, payload, timestamp):

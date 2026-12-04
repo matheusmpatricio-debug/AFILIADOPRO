@@ -81,6 +81,10 @@
                         <div class="flex space-x-2">
                             <a href="{{ url_for('products.edit', product_id=product.id) }}" class="text-primary hover:text-blue-400">Editar</a>
                             <a href="{{ url_for('products.create_art', product_id=product.id) }}" class="text-primary hover:text-blue-400">Arte</a>
+                            <form action="{{ url_for('products.delete', product_id=product.id) }}" method="POST" style="display:inline" onsubmit="return confirm('Tem certeza que deseja excluir este produto?')">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else '' }}">
+                                <button type="submit" class="text-primary hover:text-red-400">Excluir</button>
+                            </form>
                         </div>
                     </td>
                 </tr>

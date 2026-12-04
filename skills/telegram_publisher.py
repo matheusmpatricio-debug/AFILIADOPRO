@@ -14,10 +14,26 @@ LINK_TEXT = "Ver oferta"
 
 
 def _token():
+    """Retorna o token do Telegram, priorizando o banco de dados."""
     for k in ("TELEGRAM_BOT_TOKEN", "TG_BOT_TOKEN"):
         t = os.environ.get(k)
         if t:
             return t
+    # Fallback para banco de dados
+    try:
+        import sqlite3
+        import os as os_path
+        db_path = os_path.join(os_path.dirname(os_path.dirname(os_path.abspath(__file__))),
+                               "database", "afiliadopro.db")
+        if os_path.exists(db_path):
+            conn = sqlite3.connect(db_path)
+            cursor = conn.execute("SELECT value FROM settings WHERE key = 'TELEGRAM_BOT_TOKEN'")
+            result = cursor.fetchone()
+            conn.close()
+            if result:
+                return result[0]
+    except Exception:
+        pass
     return None
 
 
@@ -46,7 +62,25 @@ def publish(product, caption, media_path, slot):
             "note": "Modo DRY_RUN: nao foi publicado.",
         }
 
-    chat_id = os.environ.get("TELEGRAM_CHANNEL_ID", "-1001234567890")
+    # Canal ID - pode vir do .env ou do banco de dados
+    chat_id = os.environ.get("TELEGRAM_CHANNEL_ID", "")
+    if not chat_id:
+        try:
+            import sqlite3
+            import os as os_path
+            db_path = os_path.join(os_path.dirname(os_path.dirname(os_path.abspath(__file__))),
+                                   "database", "afiliadopro.db")
+            if os_path.exists(db_path):
+                conn = sqlite3.connect(db_path)
+                cursor = conn.execute("SELECT value FROM settings WHERE key = 'TELEGRAM_CHANNEL_ID'")
+                result = cursor.fetchone()
+                conn.close()
+                if result:
+                    chat_id = result[0]
+        except Exception:
+            pass
+    if not chat_id:
+        chat_id = "-1001234567890"  # Fallback
     cmd = [
         "curl", "--silent", "--show-error",
         "-F", f"chat_id={chat_id}",

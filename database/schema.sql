@@ -151,6 +151,22 @@ CREATE TABLE IF NOT EXISTS price_history (
 );
 
 -- ============================================================
+-- SCHEDULED POSTS TABLE (for queue-based publishing)
+-- ============================================================
+CREATE TABLE IF NOT EXISTS scheduled_posts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    media_url TEXT NOT NULL,
+    product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+    caption TEXT,
+    media_type TEXT NOT NULL DEFAULT 'FEED',  -- FEED|REEL|STORY
+    scheduled_at TEXT,
+    status TEXT NOT NULL DEFAULT 'pending',   -- pending|published|failed|cancelled
+    error TEXT,
+    external_post_id TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- ============================================================
 -- SCHEDULE SLOTS TABLE
 -- ============================================================
 CREATE TABLE IF NOT EXISTS schedule_slots (

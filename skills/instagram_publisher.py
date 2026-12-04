@@ -10,23 +10,57 @@ responder OK; caso contrario o publish falha com erro claro (nao publica com
 URL local/quebrada).
 """
 import json
+import logging
 import os
 import subprocess
 import time
 import urllib.parse
 import urllib.request
 
+logger = logging.getLogger(__name__)
+
 API = "https://graph.facebook.com/v27.0"
 MAX_TENTATIVAS_STATUS = 30
 INTERVALO_STATUS = 2
 
 
+def _get_settings_from_db():
+        """Busca configurações do banco de dados (fallback quando não estão no .env)."""
+    try:
+        import sqlite3
+        import os as os_path
+        db_path = os_path.join(os_path.dirname(os_path.dirname(os_path.abspath(__file__))),
+                               "database", "afiliadopro.db")
+        if os_path.exists(db_path):
+            conn = sqlite3.connect(db_path)
+            conn.row_factory = sqlite3.Row
+            cursor = conn.execute("SELECT key, value FROM settings")
+            settings = {}
+            for row in cursor.fetchall():
+                settings[row['key']] = row['value']
+            conn.close()
+            return settings
+    except Exception:
+        pass
+    return {}
+
+
 def _token():
-    return os.getenv("META_ACCESS_TOKEN", "")
+    """Retorna o token de acesso da Meta, priorizando o banco de dados."""
+    token = os.getenv("META_ACCESS_TOKEN", "")
+    if not token:
+        settings = _get_settings_from_db()
+        token = settings.get("META_ACCESS_TOKEN", settings.get("INSTAGRAM_ACCESS_TOKEN", ""))
+    return token
 
 
 def _ig():
-    return os.getenv("INSTAGRAM_BUSINESS_ID", "")
+    """Retorna o Instagram Business ID, priorizando o banco de dados."""
+    ig_id = os.getenv("INSTAGRAM_BUSINESS_ID", "")
+    if not ig_id:
+        settings = _get_settings_from_db()
+        ig_id = settings.get("INSTAGRAM_BUSINESS_ID", "")
+    return ig_id
 
 
 def _request(path, params, method="POST"):
@@ -170,6 +204,64 @@ def publish_story(product, caption, image, slot=None):
     except Exception as e:
         return {"status": "erro", "error_message": str(e), "container": cid}
     return {"status": "publicado", "id": pub.get("id"), "container": cid, "url": url}
+
+
+def publish_reel(product, caption, video_url, slot=None):
+    """Reel (vídeo curto): usa o endpoint de upload de vídeo.
+
+    O Instagram Graph API exige que o vídeo já esteja hospedado em uma URL pública.
+    O fluxo é similar ao feed/stories, mas com upload de vídeo.
+    """
+    ig = _ig()
+    if not ig:
+        return {"status": "erro", "error_message": "INSTAGRAM_BUSINESS_ID ausente"}
+
+    # Para Reels, precisamos usar o endpoint correto
+    # POST /{ig-user-id}/media com video_url e media_type=REELS
+    url = video_url if video_url.startswith("http") else _public_url(video_url)
+    if not url:
+        return {"status": "erro", "error_message": "video_url publica ausente"}
+
+    # Verificar se o vídeo é acessível (necessário para o Instagram)
+    import requests
+    try:
+        resp = requests.head(url, timeout=10)
+        if resp.status_code != 200:
+            return {"status": "erro", "error_message": f"video_url inacessivel (HTTP {resp.status_code})"}
+        video_type = resp.headers.get('content-type', '')
+        if not any(t in video_type for t in ['video', 'mp4', 'mpeg', 'quicktime']):
+            logger.warning(f"URL pode nao ser video: {video_type}")
+    except Exception as e:
+        return {"status": "erro", "error_message": f"erro ao verificar video: {str(e)}"}
+
+    try:
+        # Criar o container do Reel com media_type=REELS
+        container = _request(f"/{ig}/media", {
+            "video_url": url,
+            "caption": caption,
+            "media_type": "REELS"
+        })
+    except Exception as e:
+        return {"status": "erro", "error_message": str(e)}
+
+    cid = container.get("id")
+    if not cid:
+        return {"status": "erro", "raw": container}
+
+    if not _aguardar_finished(cid):
+        return {"status": "erro", "error_message": "container nao chegou a FINISHED",
+                "container": cid}
+
+    try:
+        pub = _request(f"/{ig}/media_publish", {"creation_id": cid})
+    except Exception as e:
+        return {"status": "erro", "error_message": str(e), "container": cid}
+
+    return {"status": "publicado", "id": pub.get("id"), "container": cid, "url": url}
+
+
+# Alias para reels (publish_story usa media_type=STORIES, publish_reel usa REELS)
+publish = publish_feed
 
 
 if __name__ == "__main__":

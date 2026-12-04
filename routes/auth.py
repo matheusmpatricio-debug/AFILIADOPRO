@@ -32,7 +32,7 @@ def login():
 
         conn = get_db_connection()
         cursor = conn.execute(
-            'SELECT * FROM users WHERE username = ?', (username,)
+            'SELECT * FROM users WHERE username = ? OR email = ?', (username, username)
         )
         user = cursor.fetchone()
         conn.close()

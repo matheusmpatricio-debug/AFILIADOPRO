@@ -21,44 +21,44 @@
                 <div class="bg-gray-700 rounded-md p-4 text-center">
                     <div class="text-gray-400 mb-2 text-sm">Shopee</div>
                     <div class="text-white font-medium" id="shopee-status">
-                        {% if key_status.shopee %}Configurada{% else %}Não configurada{% endif %}
+                        {% if key_status.shopee == 'configurada' %}Configurada{% else %}Não configurada{% endif %}
                     </div>
                 </div>
                 <div class="bg-gray-700 rounded-md p-4 text-center">
                     <div class="text-gray-400 mb-2 text-sm">Instagram</div>
                     <div class="text-white font-medium" id="instagram-status">
-                        {% if key_status.instagram %}Configurada{% else %}Não configurada{% endif %}
+                        {% if key_status.instagram == 'configurada' %}Configurada{% else %}Não configurada{% endif %}
                     </div>
                 </div>
                 <div class="bg-gray-700 rounded-md p-4 text-center">
                     <div class="text-gray-400 mb-2 text-sm">Telegram</div>
                     <div class="text-white font-medium" id="telegram-status">
-                        {% if key_status.telegram %}Configurada{% else %}Não configurada{% endif %}
+                        {% if key_status.telegram == 'configurada' %}Configurada{% else %}Não configurada{% endif %}
                     </div>
                 </div>
                 <div class="bg-gray-700 rounded-md p-4 text-center">
                     <div class="text-gray-400 mb-2 text-sm">Meta</div>
                     <div class="text-white font-medium" id="meta-status">
-                        {% if key_status.meta %}Configurada{% else %}Não configurada{% endif %}
+                        {% if key_status.meta == 'configurada' %}Configurada{% else %}Não configurada{% endif %}
                     </div>
                 </div>
             </div>
 
             <div class="border-t border-gray-700 pt-6">
-                <form id="api-settings-form" method="POST">
+                <form id="api-settings-form" method="POST" action="{{ url_for('settings.save_api') }}">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else '' }}">
 
                     <div class="space-y-6">
                         <div>
-                            <label for="shope_app_id" class="block text-sm font-medium text-gray-400 mb-2">Shopee App ID</label>
-                            <input type="text" name="shope_app_id" id="shope_app_id"
+                            <label for="shopee_app_id" class="block text-sm font-medium text-gray-400 mb-2">Shopee App ID</label>
+                            <input type="text" name="shopee_app_id" id="shopee_app_id"
                                    class="w-full rounded-md border-gray-600 bg-gray-700 text-white px-3 py-2"
                                    placeholder="Seu App ID">
                         </div>
 
                         <div>
-                            <label for="shope_secret" class="block text-sm font-medium text-gray-400 mb-2">Shopee Secret Key</label>
-                            <input type="password" name="shope_secret" id="shope_secret"
+                            <label for="shopee_secret" class="block text-sm font-medium text-gray-400 mb-2">Shopee Secret Key</label>
+                            <input type="password" name="shopee_secret" id="shopee_secret"
                                    class="w-full rounded-md border-gray-600 bg-gray-700 text-white px-3 py-2"
                                    placeholder="Sua Secret Key">
                         </div>

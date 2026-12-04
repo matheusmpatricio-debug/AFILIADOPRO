@@ -36,7 +36,7 @@
                     <select name="marketplace" id="marketplace" required
                             class="w-full rounded-md border-gray-600 bg-gray-700 text-white px-3 py-2">
                         <option value="">Selecione...</option>
-                        <option value="Shopee">Shopee</option>
+                        <option value="Shopee" selected>Shopee</option>
                     </select>
                 </div>
 
@@ -76,13 +76,10 @@
                 </div>
 
                 <div>
-                    <label for="status" class="block text-sm font-medium text-gray-400 mb-2">Status</label>
-                    <select name="status" id="status"
-                            class="w-full rounded-md border-gray-600 bg-gray-700 text-white px-3 py-2">
-                        <option value="candidato" selected>Candidato</option>
-                        <option value="aprovado">Aprovado</option>
-                        <option value="publicado">Publicado</option>
-                    </select>
+                    <label for="external_id" class="block text-sm font-medium text-gray-400 mb-2">ID Externo (Shopee)</label>
+                    <input type="text" name="external_id" id="external_id"
+                           class="w-full rounded-md border-gray-600 bg-gray-700 text-white px-3 py-2"
+                           placeholder="Preenchido automaticamente">
                 </div>
             </div>
 
@@ -96,13 +93,33 @@
     </div>
 
     <div class="bg-gray-800 rounded-lg p-6">
-        <h2 class="text-lg font-medium text-white mb-4">Produtos Recomendados</h2>
-        <p class="text-gray-400 text-sm mb-4">Clique em um produto para adicionar automaticamente:</p>
+        <h2 class="text-lg font-medium text-white mb-4">Busca na Shopee</h2>
+        <p class="text-gray-400 text-sm mb-4">Digite um termo de busca ou cole uma URL da Shopee para encontrar produtos:</p>
 
-        <!-- Lista de produtos recomendados será carregada aqui -->
-        <div id="recommended-products" class="grid grid-cols-1 gap-4">
-            <!-- Carregando... -->
-            <p class="text-gray-500 text-center py-4">Clique em "Buscar" para carregar produtos recomendados da Shopee.</p>
+        <div class="flex space-x-2 mb-4">
+            <input type="text" id="search-term"
+                   class="flex-1 rounded-md border-gray-600 bg-gray-700 text-white px-3 py-2"
+                   placeholder="Nome do produto ou URL da Shopee...">
+            <button id="search-shopee-btn"
+                    class="px-4 py-2 bg-primary text-white rounded-md hover:bg-blue-600">
+                Buscar
+            </button>
+        </div>
+
+        <div id="search-results" class="grid grid-cols-1 gap-4">
+            <!-- Resultados serão exibidos aqui -->
+        </div>
+    </div>
+</div>
+
+<div id="search-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+    <div class="bg-gray-800 rounded-lg p-6 w-full max-w-2xl max-h-96 overflow-y-auto">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-lg font-medium text-white">Resultado da Busca</h3>
+            <button id="close-modal" class="text-gray-400 hover:text-white text-2xl">&times;</button>
+        </div>
+        <div id="modal-content" class="space-y-4">
+            <!-- Conteúdo do modal será inserido aqui -->
         </div>
     </div>
 </div>
@@ -111,9 +128,125 @@
 document.getElementById('search-btn').addEventListener('click', function() {
     const url = document.getElementById('product_url').value.trim();
     if (url) {
-        // Aqui você pode adicionar a lógica de busca da API
-        alert('Funcionalidade de busca seria executada aqui para: ' + url);
+        fetch('/products/api/search?q=' + encodeURIComponent(url))
+            .then(r => r.json())
+            .then(data => {
+                if (data.found && data.product) {
+                    const p = data.product;
+                    document.getElementById('product_url').value = p.product_url || '';
+                    document.getElementById('title').value = p.title || '';
+                    document.getElementById('price').value = p.price || '';
+                    document.getElementById('affiliate_url').value = p.affiliate_url || '';
+                    document.getElementById('external_id').value = p.external_id || '';
+                } else {
+                    alert(data.error || 'Produto não encontrado');
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                alert('Erro ao buscar produto: ' + err.message);
+            });
     }
 });
+
+document.getElementById('search-shopee-btn').addEventListener('click', function() {
+    const term = document.getElementById('search-term').value.trim();
+    if (!term) {
+        alert('Digite um termo de busca ou URL');
+        return;
+    }
+
+    const resultsDiv = document.getElementById('search-results');
+    resultsDiv.innerHTML = '<p class="text-gray-400">Buscando...</p>';
+
+    fetch('/products/api/search?q=' + encodeURIComponent(term))
+        .then(r => r.json())
+        .then(data => {
+            if (!data.found) {
+                resultsDiv.innerHTML = '<p class="text-gray-400">Nenhum resultado encontrado</p>';
+                return;
+            }
+
+            if (data.product) {
+                // Resultado individual
+                const p = data.product;
+                resultsDiv.innerHTML = `
+                    <div class="bg-gray-700 rounded-lg p-4">
+                        <div class="flex space-x-4">
+                            ${p.image_url ? '<img src="' + p.image_url + '" class="w-20 h-20 object-cover rounded" alt="' + p.title + '">' : '<div class="w-20 h-20 bg-gray-600 rounded flex items-center justify-center">Sem Imagem</div>'}
+                            <div class="flex-1">
+                                <h4 class="text-white font-medium">${p.title || 'Sem título'}</h4>
+                                <p class="text-gray-300 text-sm">R$ ${Math.abs(p.price) || 0}</p>
+                                <p class="text-gray-400 text-xs">Loja: ${p.shop_name || 'Não informado'}</p>
+                            </div>
+                        </div>
+                        <button type="button" class="mt-2 w-full py-1 px-3 bg-primary text-white rounded-md hover:bg-blue-600 selecionar-product"
+                            data-title="${p.title || ''}"
+                            data-price="${p.price || 0}"
+                            data-product-url="${p.product_url || ''}"
+                            data-affiliate-url="${p.affiliate_url || ''}"
+                            data-external-id="${p.external_id || ''}"
+                            data-category="${p.category || ''}">
+                            Selecionar este produto
+                        </button>
+                    </div>
+                `;
+                setupSeleccionarButtons();
+            } else if (data.products && data.products.length > 0) {
+                // Múltiplos resultados
+                let html = '<div class="grid grid-cols-1 gap-3">';
+                data.products.forEach(p => {
+                    html += `
+                        <div class="bg-gray-700 rounded-lg p-3">
+                            <div class="flex space-x-3">
+                                ${p.image_url ? '<img src="' + p.image_url + '" class="w-16 h-16 object-cover rounded" alt="' + p.title + '">' : '<div class="w-16 h-16 bg-gray-600 rounded flex items-center justify-center">Sem Imagem</div>'}
+                                <div class="flex-1">
+                                    <h4 class="text-white font-medium text-sm">${p.title || 'Sem título'}</h4>
+                                    <p class="text-gray-300 text-xs">R$ ${Math.abs(p.price) || 0}</p>
+                                </div>
+                                <button type="button" class="selecionar-product px-2 py-1 bg-primary text-white rounded text-sm"
+                                    data-title="${p.title || ''}"
+                                    data-price="${p.price || 0}"
+                                    data-product-url="${p.product_url || ''}"
+                                    data-affiliate-url="${p.affiliate_url || ''}"
+                                    data-external-id="${p.external_id || ''}">
+                                    ✔
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+                resultsDiv.innerHTML = html;
+                setupSeleccionarButtons();
+            } else {
+                resultsDiv.innerHTML = '<p class="text-gray-400">Nenhum resultado encontrado</p>';
+            }
+        })
+        .catch(err => {
+            console.error(err);
+            resultsDiv.innerHTML = '<p class="text-red-400">Erro na busca: ' + err.message + '</p>';
+        });
+});
+
+function setupSeleccionarButtons() {
+    document.querySelectorAll('.seleccionar-product').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const title = this.getAttribute('data-title');
+            const price = this.getAttribute('data-price');
+            const productUrl = this.getAttribute('data-product-url');
+            const affiliateUrl = this.getAttribute('data-affiliate-url');
+            const externalId = this.getAttribute('data-external-id');
+
+            document.getElementById('product_url').value = productUrl;
+            document.getElementById('title').value = title;
+            document.getElementById('price').value = price;
+            document.getElementById('affiliate_url').value = affiliateUrl;
+            document.getElementById('external_id').value = externalId;
+
+            alert('Produto selecionado! Preencha os demais campos e clique em "Adicionar Produto"');
+        });
+    });
+}
 </script>
 {% endblock %}

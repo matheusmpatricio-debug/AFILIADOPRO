@@ -136,10 +136,10 @@ def api_keys():
 
     # Não mostrar chaves reais, apenas indicar se configuradas
     key_status = {
-        "instagram": bool(get_setting("INSTAGRAM_ACCESS_TOKEN") or get_setting("META_ACCESS_TOKEN")),
-        "telegram": bool(get_setting("TELEGRAM_BOT_TOKEN")),
-        "twitter": bool(get_setting("TWITTER_API_KEY")),
-        "meta": bool(get_setting("META_ACCESS_TOKEN")),
+        "shopee": "configurada" if get_setting("SHOPEE_APP_ID") else "não_configurada",
+        "instagram": "configurada" if get_setting("INSTAGRAM_ACCESS_TOKEN") or get_setting("META_ACCESS_TOKEN") else "não_configurada",
+        "telegram": "configurada" if get_setting("TELEGRAM_BOT_TOKEN") else "não_configurada",
+        "meta": "configurada" if get_setting("META_ACCESS_TOKEN") else "não_configurada",
     }
 
     return render_template("settings/api_keys.html", key_status=key_status)
@@ -151,8 +151,8 @@ def api():
     """Página de configurações de API com formulário."""
     if request.method == "POST":
         settings_data = {
-            "shope_app_id": request.form.get("shope_app_id", ""),
-            "shope_secret": request.form.get("shope_secret", ""),
+            "shopee_app_id": request.form.get("shopee_app_id", ""),
+            "shopee_secret": request.form.get("shopee_secret", ""),
             "meta_access_token": request.form.get("meta_access_token", ""),
             "instagram_business_id": request.form.get("instagram_business_id", ""),
             "telegram_bot_token": request.form.get("telegram_bot_token", ""),
@@ -160,8 +160,8 @@ def api():
         }
 
         # Salvar as configurações
-        save_setting("SHOPE_APP_ID", settings_data["shope_app_id"])
-        save_setting("SHOPE_SECRET", settings_data["shope_secret"])
+        save_setting("SHOPEE_APP_ID", settings_data["shopee_app_id"])
+        save_setting("SHOPEE_SECRET", settings_data["shopee_secret"])
         save_setting("META_ACCESS_TOKEN", settings_data["meta_access_token"])
         save_setting("INSTAGRAM_BUSINESS_ID", settings_data["instagram_business_id"])
         save_setting("TELEGRAM_BOT_TOKEN", settings_data["telegram_bot_token"])
@@ -172,8 +172,8 @@ def api():
 
     # GET - carregar configurações atuais
     settings_data = {
-        "shope_app_id": get_setting("SHOPE_APP_ID") or "",
-        "shope_secret": get_setting("SHOPE_SECRET") or "",
+        "shopee_app_id": get_setting("SHOPEE_APP_ID") or "",
+        "shopee_secret": get_setting("SHOPEE_SECRET") or "",
         "meta_access_token": get_setting("META_ACCESS_TOKEN") or "",
         "instagram_business_id": get_setting("INSTAGRAM_BUSINESS_ID") or "",
         "telegram_bot_token": get_setting("TELEGRAM_BOT_TOKEN") or "",
@@ -188,8 +188,8 @@ def api():
 def save_api():
     """Salva as configurações de API - endpoint para POST do formulário."""
     settings_data = {
-        "shope_app_id": request.form.get("shope_app_id", ""),
-        "shope_secret": request.form.get("shope_secret", ""),
+        "shopee_app_id": request.form.get("shopee_app_id", ""),
+        "shopee_secret": request.form.get("shopee_secret", ""),
         "meta_access_token": request.form.get("meta_access_token", ""),
         "instagram_business_id": request.form.get("instagram_business_id", ""),
         "telegram_bot_token": request.form.get("telegram_bot_token", ""),
@@ -197,8 +197,8 @@ def save_api():
     }
 
     # Salvar as configurações
-    save_setting("SHOPE_APP_ID", settings_data["shope_app_id"])
-    save_setting("SHOPE_SECRET", settings_data["shope_secret"])
+    save_setting("SHOPEE_APP_ID", settings_data["shopee_app_id"])
+    save_setting("SHOPEE_SECRET", settings_data["shopee_secret"])
     save_setting("META_ACCESS_TOKEN", settings_data["meta_access_token"])
     save_setting("INSTAGRAM_BUSINESS_ID", settings_data["instagram_business_id"])
     save_setting("TELEGRAM_BOT_TOKEN", settings_data["telegram_bot_token"])

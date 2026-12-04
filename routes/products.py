@@ -1,7 +1,8 @@
 """Rotas de produtos (CRUD)."""
 import sqlite3
 import os
-from flask import Blueprint, render_template, redirect, url_for, flash, request
+import json
+from flask import Blueprint, render_template, redirect, url_for, flash, request, jsonify
 from flask_login import login_required
 
 products_bp = Blueprint("products", __name__, url_prefix="/products")
@@ -47,10 +48,86 @@ def get_product_stats():
 @products_bp.route("/")
 @login_required
 def list_products():
-    """Lista todos os produtos."""
+    """Lista todos os produtos cadastrados."""
     products = get_all_products()
-    stats = get_product_stats()
-    return render_template("products/index.html", products=products, stats=stats)
+    return render_template("products/list.html", products=products)
+
+
+@products_bp.route("/api/search")
+@login_required
+def search_shopee():
+    """Busca produtos na API Shopee a partir de uma URL ou termo de busca."""
+    query = request.args.get("q", "").strip()
+
+    if not query:
+        return jsonify({"error": "Parâmetro 'q' é obrigatório"}), 400
+
+    try:
+        from skills.shopee_api import list_offers, get_offer_by_item, parse_external_id, generate_short_link, short_link
+
+        # Verificar se é uma URL de produto Shopee
+        if "shopee.com.br" in query or "shopee.com" in query:
+            # Extrair shop_id e item_id da URL
+            shop_id, item_id = parse_external_id(query)
+
+            if item_id:
+                # Buscar oferta específica pelo item_id
+                offer = get_offer_by_item(item_id, shop_id)
+                if offer:
+                    product_url = offer.get("productLink", "")
+                    if product_url:
+                        short_url = short_link(product_url)
+                    else:
+                        short_url = product_url
+
+                    return jsonify({
+                        "found": True,
+                        "product": {
+                            "title": offer.get("productName", ""),
+                            "price": offer.get("price", 0),
+                            "commissionRate": offer.get("commissionRate", 0),
+                            "product_url": product_url,
+                            "affiliate_url": short_url,
+                            "image_url": offer.get("imageUrl", ""),
+                            "shop_name": offer.get("shopName", ""),
+                            "shop_id": offer.get("shopId"),
+                            "item_id": item_id,
+                            "external_id": f"{offer.get('shopId')}_{item_id}" if offer.get('shopId') else None
+                        }
+                    })
+                else:
+                    return jsonify({"found": False, "error": "Produto não encontrado ou não disponível como oferta de afiliado"}), 404
+
+        else:
+            # Busca por termo (usar list_offers)
+            # Nota: a API Shopee Affiliate lista ofertas, mas não tem search por termo
+            # Vamos buscar ofertas e filtrar pelo termo
+            offers = []
+            for off in list_offers(page=1, limit=50).get("nodes", []):
+                if query.lower() in off.get("productName", "").lower():
+                    product_url = off.get("productLink", "")
+                    short_url = short_link(product_url) if product_url else None
+                    offers.append({
+                        "title": off.get("productName", ""),
+                        "price": off.get("price", 0),
+                        "commissionRate": off.get("commissionRate", 0),
+                        "product_url": product_url,
+                        "affiliate_url": short_url,
+                        "image_url": off.get("imageUrl", ""),
+                        "shop_name": off.get("shopName", ""),
+                        "shop_id": off.get("shopId"),
+                        "item_id": off.get("itemId"),
+                        "external_id": f"{off.get('shopId')}_{off.get('itemId')}" if off.get('shopId') else None
+                    })
+
+            return jsonify({"found": True, "products": offers})
+
+    except ImportError:
+        return jsonify({"error": "API Shopee não configurada"}), 500
+    except RuntimeError as e:
+        return jsonify({"error": str(e)}), 500
+    except Exception as e:
+        return jsonify({"error": f"Erro inesperado: {str(e)}"}), 500
 
 
 @products_bp.route("/create", methods=["GET", "POST"])

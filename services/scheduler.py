@@ -316,7 +316,7 @@ def check_scheduled_posts():
 
     conn = get_db_connection()
 
-    # Buscar posts pendentes que estão na hora de serem publicados
+    # Buscar posts pendentes que estão na hora de serem publicados (tabela posts)
     cursor = conn.execute("""
         SELECT * FROM posts
         WHERE published = 0 AND scheduled_at <= ?
@@ -331,6 +331,128 @@ def check_scheduled_posts():
         post_dict = dict(post)
         logger.info(f"Publicando post agendado {post_dict['id']}")
         publish_post(post_dict['id'])
+
+    # Também verificar reels pending na tabela reels
+    try:
+        conn = get_db_connection()
+        cursor = conn.execute("""
+            SELECT * FROM reels
+            WHERE status = 'pending' AND scheduled_at IS NOT NULL AND scheduled_at <= ?
+            ORDER BY scheduled_at ASC
+            LIMIT 5
+        """, (datetime.now().isoformat(),))
+        reels = cursor.fetchall()
+        conn.close()
+
+        for reel in reels:
+            reel_dict = dict(reel)
+            logger.info(f"Publicando Reel agendado {reel_dict['id']}")
+            publish_reel(reel_dict['id'])
+    except Exception as e:
+        logger.error(f"Erro ao verificar reels agendados: {e}")
+
+
+def publish_reel(reel_id: int) -> bool:
+    """Publica um reel agendado via Instagram API."""
+    from skills.instagram_publisher import publish_story
+
+    config = get_config()
+    ig_access_token = config.get('INSTAGRAM_ACCESS_TOKEN') or config.get('META_ACCESS_TOKEN')
+    ig_business_id = config.get('INSTAGRAM_BUSINESS_ID') or config.get('FACEBOOK_PAGE_ID')
+
+    if not ig_access_token or not ig_business_id:
+        logger.warning("Credenciais Instagram não configuradas para publicação de Reel")
+        return False
+
+    conn = get_db_connection()
+    cursor = conn.execute("SELECT * FROM reels WHERE id = ?", (reel_id,))
+    reel = cursor.fetchone()
+    conn.close()
+
+    if not reel:
+        logger.error(f"Reel {reel_id} não encontrado")
+        return False
+
+    if reel['status'] != 'pending':
+        logger.info(f"Reel {reel_id} já processado")
+        return True
+
+    try:
+        from skills.instagram_publisher import upload_image, _get_settings_from_db
+        import requests
+
+        reel_dict = dict(reel)
+        video_url = reel_dict.get('video_url', '')
+
+        if not video_url:
+            logger.warning(f"Reel {reel_id} não tem URL de vídeo")
+            return False
+
+        # Verificar se o vídeo está acessível
+        response = requests.head(video_url, timeout=10)
+        if response.status_code != 200:
+            logger.warning(f"URL do vídeo inacessível: {video_url}")
+            # Marcar como falhou mas continuar
+            conn = get_db_connection()
+            conn.execute(
+                "UPDATE reels SET status = 'failed', error = 'video_url_inacessivel' WHERE id = ?",
+                (reel_id,)
+            )
+            conn.commit()
+            conn.close()
+            return False
+
+        # Para Reels, precisamos usar o endpoint correto do Instagram Graph API
+        # POST /{ig-user-id}/media com media_type=REELS
+        caption = reel_dict.get('caption', '') or ''
+        product_id = reel_dict.get('product_id')
+
+        # Obter link afiliado do produto
+        if product_id:
+            conn = get_db_connection()
+            cursor = conn.execute("SELECT affiliate_url FROM products WHERE id = ?", (product_id,))
+            product = cursor.fetchone()
+            conn.close()
+            if product and product['affiliate_url']:
+                if "Link afiliado:" not in caption:
+                    caption = f"{caption}\n\nℹ️ Link afiliado: {product['affiliate_url']}"
+
+        # Usar a função publish_story que já implementa o workflow container-based
+        result = publish_story(
+            product={'id': product_id} if product_id else {},
+            caption=caption,
+            image=video_url,
+            slot={'channel': 'instagram', 'media_type': 'REELS'}
+        )
+
+        # Atualizar status no banco
+        conn = get_db_connection()
+        if result.get('status') == 'publicado':
+            conn.execute(
+                "UPDATE reels SET status = 'published', external_post_id = ?, created_at = ? WHERE id = ?",
+                (result.get('id'), datetime.now().isoformat(), reel_id)
+            )
+            logger.info(f"Reel {reel_id} publicado com sucesso")
+        else:
+            conn.execute(
+                "UPDATE reels SET status = 'failed', error = ? WHERE id = ?",
+                (str(result.get('error_message', 'Erro desconhecido')), reel_id)
+            )
+        conn.commit()
+        conn.close()
+
+        return result.get('status') == 'publicado'
+
+    except Exception as e:
+        logger.error(f"Erro ao publicar Reel {reel_id}: {e}")
+        conn = get_db_connection()
+        conn.execute(
+            "UPDATE reels SET status = 'failed', error = ? WHERE id = ?",
+            (str(e), reel_id)
+        )
+        conn.commit()
+        conn.close()
+        return False
 
 
 def run_scheduler_loop(poll_interval: int = 30):

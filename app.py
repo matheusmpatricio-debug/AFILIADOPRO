@@ -157,6 +157,7 @@ from routes.comments import comments_bp
 from routes.webhooks import webhooks_bp
 from routes.artwork import artwork_bp
 from routes.reels import reels_bp
+from routes.posting import posting_bp
 
 app.register_blueprint(auth_bp)
 app.register_blueprint(dashboard_bp)
@@ -168,6 +169,7 @@ app.register_blueprint(comments_bp)
 app.register_blueprint(webhooks_bp)
 app.register_blueprint(artwork_bp)
 app.register_blueprint(reels_bp)
+app.register_blueprint(posting_bp)
 
 
 # Health check endpoint (no login required for SquareCloud monitoring)

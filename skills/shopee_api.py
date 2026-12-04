@@ -23,6 +23,8 @@ BASE_URL = "https://open-api.affiliate.shopee.com.br/graphql"
 # produto ativo como removido (pausando o envio de link).
 _EXTERNAL_ID_RE = re.compile(r"^(\d+)_(\d+)$")
 _PRODUCT_URL_RE = re.compile(r"/product/(\d+)/(\d+)")
+# Formato alternativo: i.shopId.itemId (ex.: ...i.688161501.21197344859...)
+_PRODUCT_URL_ALT_RE = re.compile(r"i\.(\d+)\.(\d+)")
 
 
 def parse_external_id(external_id):
@@ -30,14 +32,19 @@ def parse_external_id(external_id):
 
     Formato canonico: "<shopId>_<itemId>" (ex.: "1242044379_18699254225").
     Aceita formatos legados/variações: URL de produto
-    (".../product/<shop>/<item>"), cauda "/<shop>/<item>" e item_id puro
-    (shop_id=None, que a API aceita). Retorna (None, None) quando nao ha como
-    inferir os dois ids.
+    (".../product/<shop>/<item>"), URL com padrão "...i.<shop>.<item>"
+    cauda "/<shop>/<item>" e item_id puro (shop_id=None, que a API aceita).
+    Retorna (None, None) quando nao ha como inferir os dois ids.
     """
     if not external_id:
         return None, None
     texto = str(external_id).strip()
+    # Prioridade 1: padrão /product/shopId/itemId
     m = _PRODUCT_URL_RE.search(texto)
+    if m:
+        return int(m.group(1)), int(m.group(2))
+    # Prioridade 2: padrão alternativo i.shopId.itemId (URLs longas do Shopee)
+    m = _PRODUCT_URL_ALT_RE.search(texto)
     if m:
         return int(m.group(1)), int(m.group(2))
     m = _EXTERNAL_ID_RE.match(texto)

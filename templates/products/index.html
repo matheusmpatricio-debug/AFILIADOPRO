@@ -7,12 +7,17 @@
             <h1 class="text-xl font-bold text-white">Produtos Cadastrados</h1>
             <p class="text-gray-400 text-sm">Gerencie seus produtos de afiliado</p>
         </div>
-        <a href="{{ url_for('products.create') }}" class="inline-flex items-center justify-center rounded-md border border-transparent bg-primary px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-600">
-            <svg class="-ml-1 mr-1 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-            </svg>
-            Adicionar Produto
-        </a>
+        <div class="flex gap-2">
+            <input type="text" id="search-products" placeholder="Buscar produtos..."
+                   class="rounded-md border-gray-600 bg-gray-700 text-white px-3 py-1.5 text-xs w-48"
+                   onkeyup="filterProducts()">
+            <a href="{{ url_for('products.create') }}" class="inline-flex items-center justify-center rounded-md border border-transparent bg-primary px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-600">
+                <svg class="-ml-1 mr-1 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                </svg>
+                Adicionar Produto
+            </a>
+        </div>
     </div>
 
     {% if products %}
@@ -106,4 +111,20 @@
     </div>
     {% endif %}
 </div>
+
+<script>
+function filterProducts() {
+    const search = document.getElementById('search-products').value.toLowerCase();
+    const rows = document.querySelectorAll('tbody tr');
+
+    rows.forEach(row => {
+        const title = row.querySelector('.text-white').textContent.toLowerCase();
+        if (title.includes(search)) {
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    });
+}
+</script>
 {% endblock %}

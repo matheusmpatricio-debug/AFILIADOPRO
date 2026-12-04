@@ -1,163 +1,178 @@
 {% extends "base.html" %}
 {% block title %}{{ 'Editar' if product else 'Novo' }} Produto - AfiliadoPro{% endblock %}
+{% block head_extra %}
+<style>
+    .search-result {
+        cursor: pointer;
+    }
+    .search-result:hover {
+        background-color: #373746;
+    }
+    .search-result.selected {
+        background-color: #2563eb;
+    }
+    .hidden {
+        display: none;
+    }
+</style>
+{% endblock %}
 {% block content %}
-<div class="py-4 px-4">
-    <div class="max-w-2xl mx-auto bg-gray-800 rounded-lg shadow">
-        <div class="px-4 py-3 border-b border-gray-700">
-            <h2 class="text-lg font-bold text-white">
-                {{ 'Editar' if product else 'Novo' }} Produto
-            </h2>
-            <p class="text-xs text-gray-400">
-                {{ 'Atualize as informações' if product else 'Cadastre um novo produto afiliado' }}
-            </p>
-        </div>
-        <form class="mt-4 px-4" method="POST">
+<div class="space-y-6">
+    <div class="flex justify-between items-center">
+        <h1 class="text-2xl font-bold text-white">{{ 'Editar' if product else 'Novo' }} Produto</h1>
+        <a href="{{ url_for('products.list_products') }}" class="text-gray-400 hover:text-white">
+            <svg class="h-5 w-5 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+            Voltar
+        </a>
+    </div>
+
+    <div class="bg-gray-800 rounded-lg p-6">
+        <form id="product-form" method="POST">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else '' }}">
-            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+
+            <!-- Marketplace Selection -->
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 mb-6">
                 <div>
-                    <label for="marketplace" class="block text-xs font-medium text-gray-400">Marketplace</label>
-                    <select name="marketplace" id="marketplace" required
-                            class="mt-1 block w-full rounded-md border-gray-600 bg-gray-700 text-white text-xs shadow-sm focus:border-primary focus:ring-primary">
+                    <label for="marketplace" class="block text-xs font-medium text-gray-400 mb-2">Marketplace</label>
+                    <select name="marketplace" id="marketplace" required onchange="toggleMarketplaceFields()"
+                            class="w-full rounded-md border-gray-600 bg-gray-700 text-white text-xs py-2">
                         <option value="">Selecione...</option>
-                        <option value="Mercado Livre" {% if product and product.marketplace == 'Mercado Livre' %}selected{% endif %}>Mercado Livre</option>
                         <option value="Shopee" {% if product and product.marketplace == 'Shopee' %}selected{% endif %}>Shopee</option>
+                        <option value="Mercado Livre" {% if product and product.marketplace == 'Mercado Livre' %}selected{% endif %}>Mercado Livre</option>
                         <option value="Amazon" {% if product and product.marketplace == 'Amazon' %}selected{% endif %}>Amazon</option>
                     </select>
                 </div>
 
                 <div>
-                    <label for="title" class="block text-xs font-medium text-gray-400">Título do Produto</label>
-                    <input type="text" name="title" id="title" required
-                           class="mt-1 block w-full rounded-md border-gray-600 bg-gray-700 text-white text-xs shadow-sm focus:border-primary focus:ring-primary"
-                           value="{{ product.title if product else '' }}" placeholder="Título do produto">
-                </div>
-
-                <div>
-                    <label for="external_id" class="block text-xs font-medium text-gray-400">ID Externo</label>
-                    <input type="text" name="external_id" id="external_id"
-                           class="mt-1 block w-full rounded-md border-gray-600 bg-gray-700 text-white text-xs shadow-sm focus:border-primary focus:ring-primary"
-                           value="{{ product.external_id if product else '' }}" placeholder="ID do produto no marketplace">
-                </div>
-
-                <div>
-                    <label for="price" class="block text-xs font-medium text-gray-400">Preço (R$)</label>
-                    <input type="number" name="price" id="price" step="0.01" min="0"
-                           class="mt-1 block w-full rounded-md border-gray-600 bg-gray-700 text-white text-xs shadow-sm focus:border-primary focus:ring-primary"
-                           value="{{ product.price if product else '' }}" placeholder="0.00">
-                </div>
-
-                <div>
-                    <label for="original_price" class="block text-xs font-medium text-gray-400">Preço Original (R$)</label>
-                    <input type="number" name="original_price" id="original_price" step="0.01" min="0"
-                           class="mt-1 block w-full rounded-md border-gray-600 bg-gray-700 text-white text-xs shadow-sm focus:border-primary focus:ring-primary"
-                           value="{{ product.original_price if product else '' }}" placeholder="Preço original">
-                </div>
-
-                <div>
-                    <label for="discount_pct" class="block text-xs font-medium text-gray-400">Desconto (%)</label>
-                    <input type="number" name="discount_pct" id="discount_pct" step="0.1" min="0" max="100"
-                           class="mt-1 block w-full rounded-md border-gray-600 bg-gray-700 text-white text-xs shadow-sm focus:border-primary focus:ring-primary"
-                           value="{{ product.discount_pct if product else '' }}" placeholder="ex: 15.5">
-                </div>
-
-                <div>
-                    <label for="product_url" class="block text-xs font-medium text-gray-400">URL do Produto</label>
-                    <input type="url" name="product_url" id="product_url"
-                           class="mt-1 block w-full rounded-md border-gray-600 bg-gray-700 text-white text-xs shadow-sm focus:border-primary focus:ring-primary"
-                           value="{{ product.product_url if product else '' }}" placeholder="https://...">
-                </div>
-
-                <div>
-                    <label for="affiliate_url" class="block text-xs font-medium text-gray-400">Link Afiliado</label>
-                    <input type="url" name="affiliate_url" id="affiliate_url"
-                           class="mt-1 block w-full rounded-md border-gray-600 bg-gray-700 text-white text-xs shadow-sm focus:border-primary focus:ring-primary"
-                           value="{{ product.affiliate_url if product else '' }}" placeholder="Link afiliado">
-                </div>
-
-                <div>
-                    <label for="category" class="block text-xs font-medium text-gray-400">Categoria</label>
-                    <input type="text" name="category" id="category"
-                           class="mt-1 block w-full rounded-md border-gray-600 bg-gray-700 text-white text-xs shadow-sm focus:border-primary focus:ring-primary"
-                           value="{{ product.category if product else '' }}" placeholder="ex: Tecnologia, Casa">
-                </div>
-
-                <div>
-                    <label for="rating" class="block text-xs font-medium text-gray-400">Avaliação</label>
-                    <input type="number" name="rating" id="rating" step="0.1" min="0" max="5"
-                           class="mt-1 block w-full rounded-md border-gray-600 bg-gray-700 text-white text-xs shadow-sm focus:border-primary focus:ring-primary"
-                           value="{{ product.rating if product else '' }}" placeholder="ex: 4.5">
-                </div>
-
-                <div>
-                    <label for="seller_name" class="block text-xs font-medium text-gray-400">Nome do Vendedor</label>
-                    <input type="text" name="seller_name" id="seller_name"
-                           class="mt-1 block w-full rounded-md border-gray-600 bg-gray-700 text-white text-xs shadow-sm focus:border-primary focus:ring-primary"
-                           value="{{ product.seller_name if product else '' }}" placeholder="Nome do vendedor">
-                </div>
-
-                <div>
-                    <label for="seller_reputation" class="block text-xs font-medium text-gray-400">Reputação do Vendedor</label>
-                    <input type="text" name="seller_reputation" id="seller_reputation"
-                           class="mt-1 block w-full rounded-md border-gray-600 bg-gray-700 text-white text-xs shadow-sm focus:border-primary focus:ring-primary"
-                           value="{{ product.seller_reputation if product else '' }}" placeholder="ex: 99.5%">
-                </div>
-
-                <div class="sm:col-span-2">
-                    <label for="free_shipping" class="block text-xs font-medium text-gray-400">Frete Grátis</label>
-                    <div class="mt-1 flex items-center">
-                        <input type="checkbox" name="free_shipping" id="free_shipping" value="1"
-                               {% if product and product.free_shipping %}checked{% endif %}
-                               class="h-4 w-4 rounded border-gray-600 bg-gray-700 text-primary">
-                        <label for="free_shipping" class="ml-2 text-sm text-gray-300">Sim</label>
-                    </div>
-                </div>
-
-                <div>
-                    <label for="status" class="block text-xs font-medium text-gray-400">Status</label>
+                    <label for="status" class="block text-xs font-medium text-gray-400 mb-2">Status</label>
                     <select name="status" id="status"
-                            class="mt-1 block w-full rounded-md border-gray-600 bg-gray-700 text-white text-xs shadow-sm focus:border-primary focus:ring-primary">
+                            class="w-full rounded-md border-gray-600 bg-gray-700 text-white text-xs py-2">
                         <option value="candidato" {% if not product or product.status == 'candidato' %}selected{% endif %}>Candidato</option>
                         <option value="aprovado" {% if product and product.status == 'aprovado' %}selected{% endif %}>Aprovado</option>
                         <option value="publicado" {% if product and product.status == 'publicado' %}selected{% endif %}>Publicado</option>
-                        <option value="arquivado" {% if product and product.status == 'arquivado' %}selected{% endif %}>Arquivado</option>
                         <option value="sem_estoque" {% if product and product.status == 'sem_estoque' %}selected{% endif %}>Sem Estoque</option>
                         <option value="removido" {% if product and product.status == 'removido' %}selected{% endif %}>Removido</option>
                         <option value="preco_alterado" {% if product and product.status == 'preco_alterado' %}selected{% endif %}>Preço Alterado</option>
                     </select>
                 </div>
+            </div>
 
+            <!-- Shopee Search Section -->
+            <div id="shopee-search-section" class="mb-6">
+                <div class="flex gap-2 mb-3">
+                    <div class="flex-1">
+                        <label for="search_query" class="block text-xs font-medium text-gray-400 mb-2">Buscar Produto na Shopee</label>
+                        <input type="text" name="search_query" id="search_query"
+                               class="w-full rounded-md border-gray-600 bg-gray-700 text-white text-xs py-2"
+                               placeholder="Digite termo de busca ou URL do produto...">
+                    </div>
+                    <div class="pt-5">
+                        <button type="button" onclick="searchShopee()"
+                                class="px-4 py-2 bg-primary text-white rounded-md hover:bg-blue-600 text-xs">
+                            Buscar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Search Results -->
+                <div id="search-results" class="bg-gray-700 rounded-md max-h-60 overflow-y-auto hidden"></div>
+            </div>
+
+            <!-- Product Info Section -->
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                    <label for="live_status" class="block text-xs font-medium text-gray-400">Status Online</label>
-                    <select name="live_status" id="live_status"
-                            class="mt-1 block w-full rounded-md border-gray-600 bg-gray-700 text-white text-xs shadow-sm focus:border-primary focus:ring-primary">
-                        <option value="ativo" {% if not product or product.live_status == 'ativo' %}selected{% endif %}>Ativo</option>
-                        <option value="sem_estoque" {% if product and product.live_status == 'sem_estoque' %}selected{% endif %}>Sem Estoque</option>
-                        <option value="removido" {% if product and product.live_status == 'removido' %}selected{% endif %}>Removido</option>
-                        <option value="preco_alterado" {% if product and product.live_status == 'preco_alterado' %}selected{% endif %}>Preço Alterado</option>
-                    </select>
+                    <label for="title" class="block text-xs font-medium text-gray-400 mb-2">Título do Produto</label>
+                    <input type="text" name="title" id="title" required
+                           class="w-full rounded-md border-gray-600 bg-gray-700 text-white text-xs py-2"
+                           value="{{ product.title if product else '' }}" placeholder="Título do produto">
                 </div>
 
                 <div>
-                    <label for="score" class="block text-xs font-medium text-gray-400">Score de Performance</label>
-                    <input type="number" name="score" id="score" step="0.1" min="0" max="100"
-                           class="mt-1 block w-full rounded-md border-gray-600 bg-gray-700 text-white text-xs shadow-sm focus:border-primary focus:ring-primary"
-                           value="{{ product.score if product else '0' }}" placeholder="ex: 85.5">
+                    <label for="price" class="block text-xs font-medium text-gray-400 mb-2">Preço (R$)</label>
+                    <input type="number" name="price" id="price" step="0.01" min="0"
+                           class="w-full rounded-md border-gray-600 bg-gray-700 text-white text-xs py-2"
+                           value="{{ product.price if product else '' }}" placeholder="0.00">
+                </div>
+
+                <div>
+                    <label for="affiliate_url" class="block text-xs font-medium text-gray-400 mb-2">Link Afiliado</label>
+                    <input type="url" name="affiliate_url" id="affiliate_url"
+                           class="w-full rounded-md border-gray-600 bg-gray-700 text-white text-xs py-2"
+                           value="{{ product.affiliate_url if product else '' }}" placeholder="Link afiliado">
+                </div>
+
+                <div>
+                    <label for="product_url" class="block text-xs font-medium text-gray-400 mb-2">URL do Produto</label>
+                    <input type="url" name="product_url" id="product_url"
+                           class="w-full rounded-md border-gray-600 bg-gray-700 text-white text-xs py-2"
+                           value="{{ product.product_url if product else '' }}" placeholder="URL do produto">
+                </div>
+
+                <div>
+                    <label for="category" class="block text-xs font-medium text-gray-400 mb-2">Categoria</label>
+                    <input type="text" name="category" id="category"
+                           class="w-full rounded-md border-gray-600 bg-gray-700 text-white text-xs py-2"
+                           value="{{ product.category if product else '' }}" placeholder="ex: Tecnologia, Casa">
+                </div>
+
+                <div>
+                    <label for="rating" class="block text-xs font-medium text-gray-400 mb-2">Avaliação</label>
+                    <input type="number" name="rating" id="rating" step="0.1" min="0" max="5"
+                           class="w-full rounded-md border-gray-600 bg-gray-700 text-white text-xs py-2"
+                           value="{{ product.rating if product else '' }}" placeholder="ex: 4.5">
+                </div>
+
+                <div>
+                    <label for="discount_pct" class="block text-xs font-medium text-gray-400 mb-2">Desconto (%)</label>
+                    <input type="number" name="discount_pct" id="discount_pct" step="0.1" min="0" max="100"
+                           class="w-full rounded-md border-gray-600 bg-gray-700 text-white text-xs py-2"
+                           value="{{ product.discount_pct if product else '' }}" placeholder="ex: 15.5">
+                </div>
+
+                <div>
+                    <label for="image_url" class="block text-xs font-medium text-gray-400 mb-2">Imagem</label>
+                    <input type="url" name="image_url" id="image_url"
+                           class="w-full rounded-md border-gray-600 bg-gray-700 text-white text-xs py-2"
+                           value="{{ product.image_url if product else '' }}" placeholder="URL da imagem">
                 </div>
             </div>
 
             <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 mt-3">
                 <div>
-                    <label for="reviews_count" class="block text-xs font-medium text-gray-400">Nº de Avaliações</label>
+                    <label for="seller_name" class="block text-xs font-medium text-gray-400 mb-2">Nome do Vendedor</label>
+                    <input type="text" name="seller_name" id="seller_name"
+                           class="w-full rounded-md border-gray-600 bg-gray-700 text-white text-xs py-2"
+                           value="{{ product.seller_name if product else '' }}" placeholder="Nome do vendedor">
+                </div>
+
+                <div>
+                    <label for="reviews_count" class="block text-xs font-medium text-gray-400 mb-2">Nº de Avaliações</label>
                     <input type="number" name="reviews_count" id="reviews_count" min="0"
-                           class="mt-1 block w-full rounded-md border-gray-600 bg-gray-700 text-white text-xs shadow-sm focus:border-primary focus:ring-primary"
+                           class="w-full rounded-md border-gray-600 bg-gray-700 text-white text-xs py-2"
                            value="{{ product.reviews_count if product else '0' }}" placeholder="0">
                 </div>
 
                 <div>
-                    <label for="sales_count" class="block text-xs font-medium text-gray-400">Nº de Vendas</label>
+                    <label for="sales_count" class="block text-xs font-medium text-gray-400 mb-2">Nº de Vendas</label>
                     <input type="number" name="sales_count" id="sales_count" min="0"
-                           class="mt-1 block w-full rounded-md border-gray-600 bg-gray-700 text-white text-xs shadow-sm focus:border-primary focus:ring-primary"
+                           class="w-full rounded-md border-gray-600 bg-gray-700 text-white text-xs py-2"
                            value="{{ product.sales_count if product else '0' }}" placeholder="0">
+                </div>
+
+                <div>
+                    <label for="commission_rate" class="block text-xs font-medium text-gray-400 mb-2">Taxa de Comissão (%)</label>
+                    <input type="number" name="commission_rate" id="commission_rate" step="0.1" min="0" max="100"
+                           class="w-full rounded-md border-gray-600 bg-gray-700 text-white text-xs py-2"
+                           value="{{ product.commission_rate if product else '' }}" placeholder="ex: 5.0">
+                </div>
+
+                <div class="sm:col-span-2">
+                    <label for="external_id" class="block text-xs font-medium text-gray-400 mb-2">ID Externo</label>
+                    <input type="text" name="external_id" id="external_id"
+                           class="w-full rounded-md border-gray-600 bg-gray-700 text-white text-xs py-2"
+                           value="{{ product.external_id if product else '' }}" placeholder="ID do produto no marketplace">
                 </div>
             </div>
 
@@ -172,13 +187,109 @@
                     {{ 'Atualizar' if product else 'Criar' }} Produto
                 </button>
             </div>
-
-            <div class="text-center py-2">
-                <a href="{{ url_for('products.list_products') }}" class="text-xs text-gray-400 hover:text-gray-300">
-                    Voltar para a lista
-                </a>
-            </div>
         </form>
     </div>
 </div>
+
+<script>
+// Toggle marketplace-specific fields
+function toggleMarketplaceFields() {
+    const marketplace = document.getElementById('marketplace').value;
+    const shopeeSection = document.getElementById('shopee-search-section');
+
+    if (marketplace === 'Shopee') {
+        shopeeSection.classList.remove('hidden');
+    } else {
+        shopeeSection.classList.add('hidden');
+    }
+}
+
+// Search products on Shopee
+async function searchShopee() {
+    const query = document.getElementById('search_query').value.trim();
+    const resultsDiv = document.getElementById('search-results');
+
+    if (!query) {
+        alert('Digite um termo de busca ou URL do produto');
+        return;
+    }
+
+    // Show loading
+    resultsDiv.innerHTML = '<div class="p-3 text-xs text-gray-400">Buscando na Shopee...</div>';
+    resultsDiv.classList.remove('hidden');
+
+    try {
+        const response = await fetch(`/products/api/search?q=${encodeURIComponent(query)}`);
+        const data = await response.json();
+
+        if (!response.ok) {
+            resultsDiv.innerHTML = `<div class="p-3 text-xs text-red-400">Erro: ${data.error || 'Falha na busca'}</div>`;
+            return;
+        }
+
+        let html = '';
+        const products = data.products || [];
+        const product = data.product;
+
+        if (product) {
+            products = [product];
+        }
+
+        if (products.length === 0) {
+            resultsDiv.innerHTML = '<div class="p-3 text-xs text-gray-400">Nenhum produto encontrado</div>';
+            return;
+        }
+
+        products.forEach((p, index) => {
+            html += `
+                <div class="p-3 border-b border-gray-600 search-result"
+                     onclick="fillForm(${JSON.stringify(p).replace(/"/g, '&quot;')}, ${index})">
+                    <div class="text-xs font-medium text-white truncate">${p.title}</div>
+                    <div class="text-xs text-gray-400">R$ ${p.price} • ${p.shop_name || ''}</div>
+                    ${p.image_url ? `<img src="${p.image_url}" class="h-10 w-10 rounded-md mt-2" alt="${p.title}">` : ''}
+                </div>
+            `;
+        });
+
+        resultsDiv.innerHTML = html;
+    } catch (error) {
+        resultsDiv.innerHTML = `<div class="p-3 text-xs text-red-400">Erro na requisição: ${error.message}</div>`;
+    }
+}
+
+// Fill form with selected product data
+function fillForm(product, index) {
+    if (!product) return;
+
+    // Mark as selected
+    document.querySelectorAll('.search-result').forEach(el => el.classList.remove('selected'));
+    el.classList.add('selected');
+
+    // Fill fields
+    document.getElementById('title').value = product.title || '';
+    document.getElementById('price').value = product.price || '';
+    document.getElementById('affiliate_url').value = product.affiliate_url || product.short_url || '';
+    document.getElementById('product_url').value = product.product_url || '';
+    document.getElementById('image_url').value = product.image_url || '';
+    document.getElementById('category').value = product.category || '';
+    document.getElementById('rating').value = product.rating || '';
+    document.getElementById('discount_pct').value = product.discount_pct || '';
+    document.getElementById('seller_name').value = product.seller_name || '';
+    document.getElementById('reviews_count').value = product.reviews_count || 0;
+    document.getElementById('sales_count').value = product.sales_count || 0;
+    document.getElementById('commission_rate').value = product.commissionRate || product.commission_rate || '';
+    document.getElementById('marketplace').value = 'Shopee';
+
+    // Hide results
+    document.getElementById('search-results').classList.add('hidden');
+
+    // Scroll to form
+    document.getElementById('title').scrollIntoView({ behavior: 'smooth' });
+}
+
+// Initialize
+document.addEventListener('DOMContentLoaded', function() {
+    toggleMarketplaceFields();
+});
+</script>
 {% endblock %}

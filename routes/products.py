@@ -103,7 +103,7 @@ def search_shopee():
             # Nota: a API Shopee Affiliate lista ofertas, mas não tem search por termo
             # Vamos buscar ofertas e filtrar pelo termo
             offers = []
-            for off in list_offers(page=1, limit=50).get("nodes", []):
+            for off in list_offers(page=1, limit=50).get("data", {}).get("productOfferV2", {}).get("nodes", []):
                 if query.lower() in off.get("productName", "").lower():
                     product_url = off.get("productLink", "")
                     short_url = short_link(product_url) if product_url else None

@@ -72,7 +72,7 @@ def product_ids(product):
 
 # campos que pedimos da oferta (descobertos via "Cannot query field X. Did you mean Y?")
 # atencao: a API NAO expoe reviewCount/historicalSold; nao inventar esses numeros.
-OFFER_FIELDS = ("productName imageUrl ratingStar shopId shopName "
+OFFER_FIELDS = ("productName imageUrl ratingStar shopId shopName itemId "
                 "commissionRate commission price productLink offerLink")
 
 
@@ -187,7 +187,7 @@ def list_offers_paginated(max_pages=3, limit=20, max_items=None):
 # campos para consulta de detalhe por itemId
 OFFER_DETAIL_FIELDS = ("itemId productName price priceMin priceMax sales "
                        "ratingStar shopId shopName productLink offerLink "
-                       "priceDiscountRate shopType imageUrl")
+                       "priceDiscountRate shopType imageUrl commissionRate commission")
 
 
 def get_offer_by_item(item_id, shop_id=None):

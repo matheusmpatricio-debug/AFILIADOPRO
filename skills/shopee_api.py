@@ -83,13 +83,15 @@ def credentials():
     # Se não estiver no ambiente, tenta o banco de dados
     if not app_id or not secret:
         try:
-            import sqlite3
-            import os as os_path
-            db_path = os_path.join(os_path.dirname(os_path.dirname(os_path.abspath(__file__))),
-                                   "database", "afiliadopro.db")
-            if os_path.exists(db_path):
-                conn = sqlite3.connect(db_path)
-                conn.row_factory = sqlite3.Row
+            import sqlite3 as _sqlite3
+            # Caminho relativo à raiz do projeto
+            # skills/ está na raiz do projeto, então database/ também está na raiz
+            import pathlib
+            db_path = pathlib.Path(__file__).parent.parent / "database" / "afiliadopro.db"
+            db_path = str(db_path)
+            if os.path.exists(db_path):
+                conn = _sqlite3.connect(db_path)
+                conn.row_factory = _sqlite3.Row
                 cursor = conn.execute("SELECT key, value FROM settings")
                 for row in cursor.fetchall():
                     if row['key'] == 'SHOPEE_APP_ID':

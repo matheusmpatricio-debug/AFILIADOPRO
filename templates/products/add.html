@@ -185,6 +185,9 @@ function toggleMarketplaceFields() {
 // Store products globally for fillForm to access
 let searchResultsProducts = [];
 
+// Store products globally for fillForm to access
+window.searchResultsProducts = [];
+
 // Search products on Shopee
 async function searchShopee() {
     const query = document.getElementById('search_query').value.trim();
@@ -208,27 +211,27 @@ async function searchShopee() {
         }
 
         let html = '';
-        const products = data.products || [];
-        const product = data.product;
+        const prodList = data.products || [];
+        const singleProduct = data.product;
 
         // Store products globally
-        searchResultsProducts = products.slice();
-        if (product) {
-            searchResultsProducts.unshift(product);
+        window.searchResultsProducts = prodList.slice();
+        if (singleProduct) {
+            window.searchResultsProducts.unshift(singleProduct);
         }
 
-        if (searchResultsProducts.length === 0) {
+        if (window.searchResultsProducts.length === 0) {
             resultsDiv.innerHTML = '<div class="p-3 text-xs text-gray-400">Nenhum produto encontrado</div>';
             return;
         }
 
-        products.forEach((p, index) => {
+        prodList.forEach((p, idx) => {
             const escapedTitle = p.title.replace(/"/g, '&quot;');
             const escapedShop = (p.shop_name || '').replace(/"/g, '&quot;');
 
             html += `
                 <div class="p-3 border-b border-gray-600 search-result"
-                     data-product-index="${index}">
+                     data-product-idx="${idx}">
                     <div class="text-xs font-medium text-white truncate">${escapedTitle}</div>
                     <div class="text-xs text-gray-400">R$ ${Math.abs(p.price) || 0} • ${escapedShop}</div>
                     ${p.image_url ? `<img src="${p.image_url}" class="h-10 w-10 rounded-md mt-2" alt="${ escapedTitle}">` : ''}
@@ -240,9 +243,9 @@ async function searchShopee() {
 
         // Adicionar event listeners para os resultados
         const resultElements = resultsDiv.querySelectorAll('.search-result');
-        resultElements.forEach((el, idx) => {
+        resultElements.forEach((el, itemIdx) => {
             el.addEventListener('click', function() {
-                fillForm(idx);
+                fillForm(String(itemIdx));
             });
         });
     } catch (error) {
@@ -251,16 +254,21 @@ async function searchShopee() {
 }
 
 // Fill form with selected product data
-function fillForm(index) {
-    if (index === undefined || index < 0 || index >= searchResultsProducts.length) return;
+function fillForm(indexStr) {
+    const idx = parseInt(indexStr, 10);
+    if (isNaN(idx) || idx < 0) return;
 
-    const product = searchResultsProducts[index];
+    // Check if we have products loaded
+    if (!window.searchResultsProducts || window.searchResultsProducts.length === 0) return;
+
+    const product = window.searchResultsProducts[idx];
+    if (!product) return;
 
     // Mark as selected
     const results = document.querySelectorAll('.search-result');
     results.forEach(el => el.classList.remove('selected'));
-    if (results[index]) {
-        results[index].classList.add('selected');
+    if (results[idx]) {
+        results[idx].classList.add('selected');
     }
 
     // Fill fields

@@ -183,9 +183,6 @@ function toggleMarketplaceFields() {
 }
 
 // Store products globally for fillForm to access
-let searchResultsProducts = [];
-
-// Store products globally for fillForm to access
 window.searchResultsProducts = [];
 
 // Search products on Shopee
@@ -206,34 +203,36 @@ async function searchShopee() {
         const data = await response.json();
 
         if (!response.ok) {
-            resultsDiv.innerHTML = `<div class="p-3 text-xs text-red-400">Erro: ${data.error || 'Falha na busca'}</div>`;
+            console.error('Search failed:', data);
+            resultsDiv.innerHTML = `<div class="p-3 text-xs text-red-400">Erro: ${data.error || 'Falha na busca'}<br><small class="text-gray-500">${JSON.stringify(data).substring(0, 100)}</small></div>`;
             return;
         }
 
         let html = '';
-        const prodList = data.products || [];
-        const singleProduct = data.product;
 
-        // Store products globally
-        window.searchResultsProducts = prodList.slice();
-        if (singleProduct) {
-            window.searchResultsProducts.unshift(singleProduct);
-        }
+        // Prepare products array - single product (URL) or list (term search)
+        const products = data.product
+            ? [data.product]
+            : (data.products || []);
 
-        if (window.searchResultsProducts.length === 0) {
+        // Store products globally - single product (URL) or list (term search)
+        window.searchResultsProducts = products.slice();
+
+        if (products.length === 0) {
             resultsDiv.innerHTML = '<div class="p-3 text-xs text-gray-400">Nenhum produto encontrado</div>';
             return;
         }
 
-        prodList.forEach((p, idx) => {
+        products.forEach((p, idx) => {
             const escapedTitle = p.title.replace(/"/g, '&quot;');
             const escapedShop = (p.shop_name || '').replace(/"/g, '&quot;');
+            const price = parseFloat(p.price) || 0;
 
             html += `
                 <div class="p-3 border-b border-gray-600 search-result"
                      data-product-idx="${idx}">
                     <div class="text-xs font-medium text-white truncate">${escapedTitle}</div>
-                    <div class="text-xs text-gray-400">R$ ${Math.abs(p.price) || 0} • ${escapedShop}</div>
+                    <div class="text-xs text-gray-400">R$ ${price} • ${escapedShop}</div>
                     ${p.image_url ? `<img src="${p.image_url}" class="h-10 w-10 rounded-md mt-2" alt="${ escapedTitle}">` : ''}
                 </div>
             `;

@@ -223,33 +223,62 @@ async function searchShopee() {
         const data = await response.json();
 
         if (!response.ok) {
-            resultsDiv.innerHTML = `<div class="p-3 text-xs text-red-400">Erro: ${data.error || 'Falha na busca'}</div>`;
+            console.error('Search failed:', data);
+            resultsDiv.innerHTML = `<div class="p-3 text-xs text-red-400">Erro: ${data.error || 'Falha na busca'}<br><small class="text-gray-500">${JSON.stringify(data).substring(0, 100)}</small></div>`;
             return;
         }
 
-        let html = '';
-        const products = data.products || [];
-        const product = data.product;
-
-        if (product) {
-            products = [product];
-        }
+        // Prepare products array - single product (URL) or list (term search)
+        const products = data.product
+            ? [data.product]
+            : (data.products || []);
 
         if (products.length === 0) {
             resultsDiv.innerHTML = '<div class="p-3 text-xs text-gray-400">Nenhum produto encontrado</div>';
             return;
         }
 
+        let html = '';
+
         products.forEach((p, index) => {
+            const escapedTitle = p.title.replace(/"/g, '&quot;');
+            const escapedShop = (p.shop_name || '').replace(/"/g, '&quot;');
+            const price = parseFloat(p.price) || 0;
+
+            // Use individual data attributes for robust handling
             html += `
                 <div class="p-3 border-b border-gray-600 search-result"
-                     onclick="fillForm(${JSON.stringify(p).replace(/"/g, '&quot;')}, ${index})">
-                    <div class="text-xs font-medium text-white truncate">${p.title}</div>
-                    <div class="text-xs text-gray-400">R$ ${p.price} • ${p.shop_name || ''}</div>
-                    ${p.image_url ? `<img src="${p.image_url}" class="h-10 w-10 rounded-md mt-2" alt="${p.title}">` : ''}
+                     data-title="${escapedTitle}"
+                     data-price="${price}"
+                     data-product-url="${p.product_url || ''}"
+                     data-affiliate-url="${p.affiliate_url || ''}"
+                     data-image-url="${p.image_url || ''}"
+                     data-shop-name="${escapedShop}"
+                     data-commission-rate="${p.commissionRate || ''}"
+                     data-category="${p.category || ''}"
+                     data-rating="${p.rating || ''}"
+                     data-discount-pct="${p.discount_pct || ''}"
+                     data-seller-name="${p.seller_name || ''}"
+                     data-external-id="${p.external_id || ''}"
+                     data-index="${index}">
+                    <div class="text-xs font-medium text-white truncate">${escapedTitle}</div>
+                    <div class="text-xs text-gray-400">R$ ${price} • ${escapedShop}</div>
+                    ${p.image_url ? `<img src="${p.image_url}" class="h-10 w-10 rounded-md mt-2" alt="${escapedTitle}">` : ''}
                 </div>
             `;
         });
+
+        // Add event listeners for product selection
+        const resultElements = resultsDiv.querySelectorAll('.search-result');
+        resultElements.forEach(el => {
+            el.addEventListener('click', function() {
+                const idx = parseInt(this.getAttribute('data-index'), 10);
+                fillFormFromElement(this, idx);
+            });
+        });
+
+        // Store product data in window for fillForm
+        window.searchResultsProducts = products;
 
         resultsDiv.innerHTML = html;
     } catch (error) {
@@ -258,12 +287,20 @@ async function searchShopee() {
 }
 
 // Fill form with selected product data
-function fillForm(product, index) {
-    if (!product) return;
-
+function fillFormFromElement(element, index) {
     // Mark as selected
-    document.querySelectorAll('.search-result').forEach(el => el.classList.remove('selected'));
-    el.classList.add('selected');
+    const results = document.querySelectorAll('.search-result');
+    results.forEach(el => el.classList.remove('selected'));
+
+    // Remove and re-add to ensure highlight appears
+    if (results[index]) {
+        results[index].classList.remove('selected');
+        void results[index].offsetWidth; // Trigger reflow
+        results[index].classList.add('selected');
+    }
+
+    const product = window.searchResultsProducts?.[index];
+    if (!product) return;
 
     // Fill fields
     document.getElementById('title').value = product.title || '';
@@ -278,6 +315,7 @@ function fillForm(product, index) {
     document.getElementById('reviews_count').value = product.reviews_count || 0;
     document.getElementById('sales_count').value = product.sales_count || 0;
     document.getElementById('commission_rate').value = product.commissionRate || product.commission_rate || '';
+    document.getElementById('external_id').value = product.external_id || '';
     document.getElementById('marketplace').value = 'Shopee';
 
     // Hide results

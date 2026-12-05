@@ -53,6 +53,13 @@ def list_products():
     return render_template("products/list.html", products=products)
 
 
+@products_bp.route("/search")
+@login_required
+def search_products():
+    """Página de busca com filtros."""
+    return render_template("products/search.html")
+
+
 @products_bp.route("/api/search")
 @login_required
 def search_shopee():

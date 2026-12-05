@@ -1,0 +1,454 @@
+{% extends "base.html" %}
+{% block title %}Buscar Produtos - AfiliadoPro{% endblock %}
+{% block head_extra %}
+<style>
+    .search-result-card {
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    .search-result-card:hover {
+        background-color: #373746;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+    }
+    .search-result-card.selected {
+        background-color: #2563eb;
+        border-color: #3b82f6;
+    }
+    .filter-active {
+        background-color: #373746;
+    }
+    .star-rating {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+    }
+    .star {
+        color: #fbbf24;
+        font-size: 16px;
+    }
+    .star.empty {
+        color: #374151;
+    }
+    .price-range {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .price-input {
+        width: 80px;
+    }
+</style>
+{% endblock %}
+{% block content %}
+<div class="space-y-6">
+    <div class="flex justify-between items-center">
+        <h1 class="text-2xl font-bold text-white">Buscar Produtos na Shopee</h1>
+        <a href="{{ url_for('products.list_products') }}" class="text-gray-400 hover:text-white">
+            <svg class="h-5 w-5 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+            Voltar
+        </a>
+    </div>
+
+    <!-- Search Input -->
+    <div class="bg-gray-800 rounded-lg p-6">
+        <div class="flex gap-2 mb-4">
+            <div class="flex-1">
+                <label for="search_query" class="block text-xs font-medium text-gray-400 mb-2">Buscar Produto</label>
+                <input type="text" name="search_query" id="search_query"
+                       class="w-full rounded-md border-gray-600 bg-gray-700 text-white text-xs py-2"
+                       placeholder="Digite termo de busca ou URL do produto...">
+            </div>
+            <div class="pt-5">
+                <button type="button" onclick="searchShopee()"
+                        class="px-4 py-2 bg-primary text-white rounded-md hover:bg-blue-600 text-xs">
+                    Buscar
+                </button>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div id="filters-section" class="hidden border-t border-gray-700 pt-4 mt-4">
+            <h3 class="text-xs font-medium text-gray-400 mb-3">Filtrar Resultados</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- Price Range -->
+                <div>
+                    <label class="block text-xs font-medium text-gray-400 mb-2">Preço (R$)</label>
+                    <div class="price-range">
+                        <input type="number" id="price_min" placeholder="Min" min="0" step="0.01"
+                               class="price-input rounded-md border-gray-600 bg-gray-700 text-white text-xs py-1">
+                        <span class="text-gray-400 text-xs">–</span>
+                        <input type="number" id="price_max" placeholder="Max" min="0" step="0.01"
+                               class="price-input rounded-md border-gray-600 bg-gray-700 text-white text-xs py-1">
+                    </div>
+                </div>
+
+                <!-- Rating Filter -->
+                <div>
+                    <label class="block text-xs font-medium text-gray-400 mb-2">Avaliação</label>
+                    <select id="rating_filter"
+                            class="w-full rounded-md border-gray-600 bg-gray-700 text-white text-xs py-2">
+                        <option value="">Todas</option>
+                        <option value="5">5 Estrelas</option>
+                        <option value="4">4 Estrelas ou mais</option>
+                        <option value="3">3 Estrelas ou mais</option>
+                        <option value="2">2 Estrelas ou mais</option>
+                        <option value="1">1 Estrela ou mais</option>
+                    </select>
+                </div>
+
+                <!-- Marketplace -->
+                <div>
+                    <label class="block text-xs font-medium text-gray-400 mb-2">Marketplace</label>
+                    <select id="marketplace_filter"
+                            class="w-full rounded-md border-gray-600 bg-gray-700 text-white text-xs py-2">
+                        <option value="">Todos</option>
+                        <option value="Shopee">Shopee</option>
+                        <option value="Mercado Livre">Mercado Livre</option>
+                        <option value="Amazon">Amazon</option>
+                    </select>
+                </div>
+            </div>
+            <div class="mt-3 flex gap-2">
+                <button type="button" onclick="applyFilters()"
+                        class="px-3 py-1.5 bg-primary text-white rounded-md text-xs hover:bg-blue-600">
+                    Aplicar Filtros
+                </button>
+                <button type="button" onclick="clearFilters()"
+                        class="px-3 py-1.5 bg-gray-600 text-white rounded-md text-xs hover:bg-gray-500">
+                    Limpar
+                </button>
+            </div>
+        </div>
+
+        <!-- Search Results -->
+        <div id="search-results" class="mt-4 bg-gray-700 rounded-md max-h-96 overflow-y-auto hidden"></div>
+
+        <!-- Results Grid -->
+        <div id="results-grid" class="mt-4 hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </div>
+
+    <!-- Selected Products -->
+    <div id="selected-products-section" class="hidden bg-gray-800 rounded-lg p-6">
+        <h3 class="text-sm font-medium text-gray-400 mb-3">Produtos Selecionados</h3>
+        <div id="selected-products" class="space-y-3"></div>
+        <div class="mt-4 flex gap-2">
+            <button type="button" onclick="fillSelectedProducts()"
+                    class="px-4 py-2 bg-primary text-white rounded-md text-xs hover:bg-blue-600">
+                Preencher Formulário
+            </button>
+            <button type="button" onclick="addSelectedProducts()"
+                    class="px-4 py-2 bg-green-600 text-white rounded-md text-xs hover:bg-green-500">
+                Adicionar Produtos
+            </button>
+            <button type="button" onclick="clearAllSelected()"
+                    class="px-4 py-2 bg-gray-600 text-white rounded-md text-xs hover:bg-gray-500">
+                Limpar Seleção
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+// Store products globally
+window.searchResultsProducts = [];
+let selectedProducts = new Set();
+
+// Search products on Shopee
+async function searchShopee() {
+    const query = document.getElementById('search_query').value.trim();
+    const resultsDiv = document.getElementById('search-results');
+
+    if (!query) {
+        alert('Digite um termo de busca ou URL do produto');
+        return;
+    }
+
+    // Show loading
+    resultsDiv.innerHTML = '<div class="p-3 text-xs text-gray-400">Buscando na Shopee...</div>';
+    resultsDiv.classList.remove('hidden');
+    document.getElementById('filters-section').classList.remove('hidden');
+
+    try {
+        const response = await fetch(`/products/api/search?q=${encodeURIComponent(query)}`);
+        const data = await response.json();
+
+        if (!response.ok) {
+            console.error('Search failed:', data);
+            resultsDiv.innerHTML = `<div class="p-3 text-xs text-red-400">Erro: ${data.error || 'Falha na busca'}<br><small class="text-gray-500">${JSON.stringify(data).substring(0, 100)}</small></div>`;
+            return;
+        }
+
+        // Prepare products array - single product (URL) or list (term search)
+        const products = data.product
+            ? [data.product]
+            : (data.products || []);
+
+        window.searchResultsProducts = products;
+        selectedProducts.clear();
+
+        if (products.length === 0) {
+            resultsDiv.innerHTML = '<div class="p-3 text-xs text-gray-400">Nenhum produto encontrado</div>';
+            document.getElementById('results-grid').classList.add('hidden');
+            return;
+        }
+
+        // Generate HTML for each product
+        let html = '';
+        products.forEach((p, index) => {
+            const escapedTitle = escapeHtml(p.title || '');
+            const escapedShop = escapeHtml(p.shop_name || '');
+            const price = parseFloat(p.price) || 0;
+            const rating = parseFloat(p.rating) || 0;
+            const discountPct = parseFloat(p.discount_pct) || 0;
+            const commissionRate = parseFloat(p.commissionRate) || 0;
+
+            html += `
+                <div class="p-3 border-b border-gray-600 search-result-card"
+                     data-product-idx="${index}"
+                     data-price="${price}"
+                     data-rating="${rating}"
+                     data-title="${escapedTitle}"
+                     data-shop="${escapedShop}"
+                     data-discount="${discountPct}"
+                     data-commission="${commissionRate}"
+                     data-category="${escapeHtml(p.category || '')}"
+                     data-seller="${escapeHtml(p.seller_name || '')}"
+                     data-product-url="${escapeHtml(p.product_url || '')}"
+                     data-affiliate-url="${escapeHtml(p.affiliate_url || '')}"
+                     data-image-url="${escapeHtml(p.image_url || '')}">
+                    <div class="flex justify-between items-start">
+                        <div class="flex-1">
+                            <div class="text-xs font-medium text-white truncate">${escapedTitle}</div>
+                            <div class="text-xs text-gray-400">R$ ${price.toFixed(2)} • ${escapedShop}</div>
+                            ${discountPct > 0 ? `<div class="text-xs text-green-400">-${discountPct}%</div>` : ''}
+                            <div class="star-rating mt-1">
+                                ${renderStars(rating)}
+                                <span class="text-xs text-gray-500 ml-1">(${rating.toFixed(1)})</span>
+                            </div>
+                            ${commissionRate > 0 ? `<div class="text-xs text-blue-400 mt-1">Comissão: ${commissionRate}%</div>` : ''}
+                        </div>
+                        <label class="flex items-center ml-2">
+                            <input type="checkbox" class="rounded-md border-gray-600 bg-gray-700 text-primary h-4 w-4"
+                                   onchange="toggleSelection(${index}, this.checked)">
+                        </label>
+                    </div>
+                    ${p.image_url ? `<img src="${p.image_url}" class="h-16 w-16 rounded-md mt-2 object-cover" alt="${escapedTitle}">` : ''}
+                </div>
+            `;
+        });
+
+        resultsDiv.classList.add('hidden');
+        document.getElementById('results-grid').innerHTML = html;
+        document.getElementById('results-grid').classList.remove('hidden');
+
+        // Add event listeners
+        const resultElements = document.querySelectorAll('.search-result-card');
+        resultElements.forEach(el => {
+            el.addEventListener('click', function(e) {
+                // Don't toggle selection if clicking the checkbox
+                if (e.target.type !== 'checkbox') {
+                    const idx = parseInt(this.getAttribute('data-product-idx'), 10);
+                    const checked = !this.querySelector('input[type="checkbox"]').checked;
+                    this.querySelector('input[type="checkbox"]').checked = checked;
+                    toggleSelection(idx, checked);
+                }
+            });
+        });
+
+        document.getElementById('selected-products-section').classList.remove('hidden');
+
+    } catch (error) {
+        resultsDiv.innerHTML = `<div class="p-3 text-xs text-red-400">Erro na requisição: ${error.message}</div>`;
+    }
+}
+
+// Escape HTML to prevent XSS
+function escapeHtml(text) {
+    if (!text) return '';
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+// Render star rating
+function renderStars(rating) {
+    let stars = '';
+    for (let i = 1; i <= 5; i++) {
+        stars += `<span class="star ${i <= rating ? '' : 'empty'}">★</span>`;
+    }
+    return stars;
+}
+
+// Toggle product selection
+function toggleSelection(index, checked) {
+    const card = document.querySelector(`[data-product-idx="${index}"]`);
+    if (checked) {
+        card.classList.add('selected');
+        selectedProducts.add(index);
+    } else {
+        card.classList.remove('selected');
+        selectedProducts.delete(index);
+    }
+
+    updateSelectedDisplay();
+}
+
+// Apply filters to displayed products
+function applyFilters() {
+    const priceMin = parseFloat(document.getElementById('price_min').value) || 0;
+    const priceMax = parseFloat(document.getElementById('price_max').value) || Infinity;
+    const minRating = parseFloat(document.getElementById('rating_filter').value) || 0;
+    const marketplace = document.getElementById('marketplace_filter').value || '';
+
+    const cards = document.querySelectorAll('.search-result-card');
+    cards.forEach(card => {
+        const price = parseFloat(card.getAttribute('data-price')) || 0;
+        const rating = parseFloat(card.getAttribute('data-rating')) || 0;
+        const title = card.getAttribute('data-title') || '';
+
+        let visible = true;
+
+        // Price filter
+        if (price < priceMin || (priceMax !== Infinity && price > priceMax)) {
+            visible = false;
+        }
+
+        // Rating filter
+        if (rating < minRating) {
+            visible = false;
+        }
+
+        if (visible) {
+            card.style.display = '';
+        } else {
+            card.style.display = 'none';
+        }
+    });
+}
+
+// Clear all filters
+function clearFilters() {
+    document.getElementById('price_min').value = '';
+    document.getElementById('price_max').value = '';
+    document.getElementById('rating_filter').value = '';
+    document.getElementById('marketplace_filter').value = '';
+    applyFilters();
+}
+
+// Update selected products display
+function updateSelectedDisplay() {
+    const container = document.getElementById('selected-products');
+    if (selectedProducts.size === 0) {
+        container.innerHTML = '<div class="text-xs text-gray-500 py-2">Nenhum produto selecionado</div>';
+    } else {
+        let html = '';
+        [...selectedProducts].sort((a, b) => a - b).forEach(idx => {
+            const product = window.searchResultsProducts[idx];
+            if (product) {
+                const price = parseFloat(product.price) || 0;
+                html += `
+                    <div class="bg-gray-700 rounded-md p-3 flex justify-between items-center">
+                        <div>
+                            <div class="text-xs font-medium text-white truncate">${escapeHtml(product.title || '')}</div>
+                            <div class="text-xs text-gray-400">R$ ${price.toFixed(2)}</div>
+                        </div>
+                        <button type="button" onclick="removeSelected(${idx})" class="text-red-400 hover:text-red-300">
+                            ✕
+                        </button>
+                    </div>
+                `;
+            }
+        });
+        container.innerHTML = html;
+    }
+}
+
+// Remove a selected product
+function removeSelected(index) {
+    selectedProducts.delete(index);
+    const card = document.querySelector(`[data-product-idx="${index}"]`);
+    if (card) {
+        card.classList.remove('selected');
+        card.querySelector('input[type="checkbox"]').checked = false;
+    }
+    updateSelectedDisplay();
+}
+
+// Fill form with selected products
+function fillSelectedProducts() {
+    if (selectedProducts.size === 0) {
+        alert('Selecione pelo menos um produto');
+        return;
+    }
+
+    // Get the first selected product
+    const idx = [...selectedProducts][0];
+    const p = window.searchResultsProducts[idx];
+
+    if (!p) {
+        alert('Produto não encontrado');
+        return;
+    }
+
+    // Fill all form fields
+    const price = parseFloat(p.price) || 0;
+
+    document.getElementById('title').value = p.title || '';
+    document.getElementById('price').value = price.toFixed(2);
+    document.getElementById('affiliate_url').value = p.affiliate_url || p.short_url || '';
+    document.getElementById('product_url').value = p.product_url || '';
+    document.getElementById('image_url').value = p.image_url || '';
+    document.getElementById('category').value = p.category || '';
+    document.getElementById('rating').value = p.rating || '';
+    document.getElementById('discount_pct').value = p.discount_pct || '';
+    document.getElementById('seller_name').value = p.seller_name || '';
+    document.getElementById('commission_rate').value = p.commissionRate || p.commission_rate || '';
+    document.getElementById('external_id').value = p.external_id || '';
+    document.getElementById('reviews_count').value = p.reviews_count || 0;
+    document.getElementById('sales_count').value = p.sales_count || 0;
+    document.getElementById('marketplace').value = 'Shopee';
+
+    // Scroll to form
+    document.getElementById('title').scrollIntoView({ behavior: 'smooth' });
+
+    alert('Dados preenchidos no formulário! Verifique e salve.');
+}
+
+// Add selected products (multi-select)
+function addSelectedProducts() {
+    if (selectedProducts.size === 0) {
+        alert('Selecione pelo menos um produto');
+        return;
+    }
+
+    const count = selectedProducts.size;
+    alert(`${count} produto(s) selecionado(s). Agora vá para o cadastro e preencha manualmente.`);
+    // Navigate to add product page
+    window.location.href = '/products/add';
+}
+
+// Clear all selections
+function clearAllSelected() {
+    selectedProducts.clear();
+    const cards = document.querySelectorAll('.search-result-card');
+    cards.forEach(card => {
+        card.classList.remove('selected');
+        card.querySelector('input[type="checkbox"]').checked = false;
+    });
+    updateSelectedDisplay();
+}
+
+// Initialize
+document.addEventListener('DOMContentLoaded', function() {
+    // Allow Enter key in search
+    document.getElementById('search_query').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            searchShopee();
+        }
+    });
+});
+</script>
+{% endblock %}

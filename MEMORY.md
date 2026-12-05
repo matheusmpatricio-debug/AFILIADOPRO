@@ -1,0 +1,3 @@
+- [Search Bug Fix](memory/search-bug-fix.md) - Correção do acesso à estrutura da API Shopee na busca de produtos
+- [search-url-fix](memory/search-url-fix.md) - Correção da busca por URL na Shopee - erro "Assignment to constant variable"
+- [search-page-filters](memory/search-page-filters.md) - Página de busca com filtros de preço e avaliação para produtos Shopee

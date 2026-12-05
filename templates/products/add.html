@@ -13,7 +13,7 @@
     </div>
 
     <div class="bg-gray-800 rounded-lg p-6">
-        <form id="product-form" method="POST">
+        <form id="product-form" method="POST" action="{{ url_for('products.create') }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else '' }}">
 
             <!-- Shopee Search Section -->
@@ -182,6 +182,9 @@ function toggleMarketplaceFields() {
     }
 }
 
+// Store products globally for fillForm to access
+let searchResultsProducts = [];
+
 // Search products on Shopee
 async function searchShopee() {
     const query = document.getElementById('search_query').value.trim();
@@ -208,38 +211,57 @@ async function searchShopee() {
         const products = data.products || [];
         const product = data.product;
 
+        // Store products globally
+        searchResultsProducts = products.slice();
         if (product) {
-            products.push(product);
+            searchResultsProducts.unshift(product);
         }
 
-        if (products.length === 0) {
+        if (searchResultsProducts.length === 0) {
             resultsDiv.innerHTML = '<div class="p-3 text-xs text-gray-400">Nenhum produto encontrado</div>';
             return;
         }
 
         products.forEach((p, index) => {
+            const escapedTitle = p.title.replace(/"/g, '&quot;');
+            const escapedShop = (p.shop_name || '').replace(/"/g, '&quot;');
+
             html += `
                 <div class="p-3 border-b border-gray-600 search-result"
-                     onclick="fillForm(${JSON.stringify(p).replace(/"/g, '&quot;')})">
-                    <div class="text-xs font-medium text-white truncate">${p.title}</div>
-                    <div class="text-xs text-gray-400">R$ ${Math.abs(p.price) || 0} • ${p.shop_name || ''}</div>
-                    ${p.image_url ? `<img src="${p.image_url}" class="h-10 w-10 rounded-md mt-2" alt="${p.title}">` : ''}
+                     data-product-index="${index}">
+                    <div class="text-xs font-medium text-white truncate">${escapedTitle}</div>
+                    <div class="text-xs text-gray-400">R$ ${Math.abs(p.price) || 0} • ${escapedShop}</div>
+                    ${p.image_url ? `<img src="${p.image_url}" class="h-10 w-10 rounded-md mt-2" alt="${ escapedTitle}">` : ''}
                 </div>
             `;
         });
 
         resultsDiv.innerHTML = html;
+
+        // Adicionar event listeners para os resultados
+        const resultElements = resultsDiv.querySelectorAll('.search-result');
+        resultElements.forEach((el, idx) => {
+            el.addEventListener('click', function() {
+                fillForm(idx);
+            });
+        });
     } catch (error) {
         resultsDiv.innerHTML = `<div class="p-3 text-xs text-red-400">Erro na requisição: ${error.message}</div>`;
     }
 }
 
 // Fill form with selected product data
-function fillForm(product) {
-    if (!product) return;
+function fillForm(index) {
+    if (index === undefined || index < 0 || index >= searchResultsProducts.length) return;
+
+    const product = searchResultsProducts[index];
 
     // Mark as selected
-    document.querySelectorAll('.search-result').forEach(el => el.classList.remove('selected'));
+    const results = document.querySelectorAll('.search-result');
+    results.forEach(el => el.classList.remove('selected'));
+    if (results[index]) {
+        results[index].classList.add('selected');
+    }
 
     // Fill fields
     document.getElementById('title').value = product.title || '';

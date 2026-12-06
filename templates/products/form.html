@@ -204,6 +204,53 @@ function toggleMarketplaceFields() {
     }
 }
 
+// Load pre-filled product data from localStorage (from shopee browser/search)
+function loadPrefilledProduct() {
+    const prefillKey = window.location.pathname === '/products/add' ? 'prefill_product_new' : 'prefill_product_edit';
+    const prefillData = localStorage.getItem(prefillKey);
+
+    if (prefillData) {
+        try {
+            const product = JSON.parse(prefillData);
+
+            // Fill form fields
+            document.getElementById('marketplace').value = product.marketplace || 'Shopee';
+            document.getElementById('title').value = product.title || '';
+            document.getElementById('price').value = product.price || '';
+            document.getElementById('affiliate_url').value = product.affiliate_url || '';
+            document.getElementById('product_url').value = product.product_url || '';
+            document.getElementById('image_url').value = product.image_url || '';
+            document.getElementById('category').value = product.category || '';
+            document.getElementById('rating').value = product.rating || '';
+            document.getElementById('discount_pct').value = product.discount_pct || '';
+            document.getElementById('seller_name').value = product.seller_name || '';
+            document.getElementById('commission_rate').value = product.commission_rate || '';
+            document.getElementById('external_id').value = product.external_id || '';
+            document.getElementById('reviews_count').value = product.reviews_count || 0;
+            document.getElementById('sales_count').value = product.sales_count || 0;
+
+            // Clear localStorage after loading (only if it's a new product)
+            if (prefillKey === 'prefill_product_new') {
+                localStorage.removeItem(prefillKey);
+            }
+
+            // Show shopee search section if marketplace is Shopee
+            document.getElementById('shopee-search-section').classList.remove('hidden');
+
+            // Scroll to form
+            document.getElementById('title').scrollIntoView({ behavior: 'smooth' });
+        } catch (e) {
+            console.error('Error loading prefilled product:', e);
+        }
+    }
+}
+
+// Initialize - load prefilled product data if available
+document.addEventListener('DOMContentLoaded', function() {
+    toggleMarketplaceFields();
+    loadPrefilledProduct();
+});
+
 // Search products on Shopee
 async function searchShopee() {
     const query = document.getElementById('search_query').value.trim();
@@ -286,48 +333,41 @@ async function searchShopee() {
     }
 }
 
-// Fill form with selected product data
-function fillFormFromElement(element, index) {
-    // Mark as selected
-    const results = document.querySelectorAll('.search-result');
-    results.forEach(el => el.classList.remove('selected'));
+// Fill form from element (global function for click handlers)
+window.fillFormFromElement = function(element, index) {
+    const title = element.getAttribute('data-title');
+    const price = parseFloat(element.getAttribute('data-price')) || 0;
+    const productUrl = element.getAttribute('data-product-url');
+    const affiliateUrl = element.getAttribute('data-affiliate-url');
+    const imageUrl = element.getAttribute('data-image-url');
+    const shopName = element.getAttribute('data-shop-name');
+    const commissionRate = parseFloat(element.getAttribute('data-commission-rate')) || 0;
+    const category = element.getAttribute('data-category');
+    const rating = parseFloat(element.getAttribute('data-rating')) || 0;
+    const discountPct = parseFloat(element.getAttribute('data-discount-pct')) || 0;
+    const sellerName = element.getAttribute('data-seller-name');
+    const externalId = element.getAttribute('data-external-id');
 
-    // Remove and re-add to ensure highlight appears
-    if (results[index]) {
-        results[index].classList.remove('selected');
-        void results[index].offsetWidth; // Trigger reflow
-        results[index].classList.add('selected');
-    }
+    const productData = {
+        marketplace: 'Shopee',
+        external_id: externalId || '',
+        title: title,
+        price: price,
+        category: category || '',
+        rating: rating,
+        discount_pct: discountPct,
+        product_url: productUrl || '',
+        affiliate_url: affiliateUrl || '',
+        image_url: imageUrl || '',
+        seller_name: shopName || '',
+        commission_rate: commissionRate,
+        reviews_count: 0,
+        sales_count: 0
+    };
 
-    const product = window.searchResultsProducts?.[index];
-    if (!product) return;
+    localStorage.setItem('prefill_product_new', JSON.stringify(productData));
+    window.location.href = '/products/add';
+};
 
-    // Fill fields
-    document.getElementById('title').value = product.title || '';
-    document.getElementById('price').value = product.price || '';
-    document.getElementById('affiliate_url').value = product.affiliate_url || product.short_url || '';
-    document.getElementById('product_url').value = product.product_url || '';
-    document.getElementById('image_url').value = product.image_url || '';
-    document.getElementById('category').value = product.category || '';
-    document.getElementById('rating').value = product.rating || '';
-    document.getElementById('discount_pct').value = product.discount_pct || '';
-    document.getElementById('seller_name').value = product.seller_name || '';
-    document.getElementById('reviews_count').value = product.reviews_count || 0;
-    document.getElementById('sales_count').value = product.sales_count || 0;
-    document.getElementById('commission_rate').value = product.commissionRate || product.commission_rate || '';
-    document.getElementById('external_id').value = product.external_id || '';
-    document.getElementById('marketplace').value = 'Shopee';
-
-    // Hide results
-    document.getElementById('search-results').classList.add('hidden');
-
-    // Scroll to form
-    document.getElementById('title').scrollIntoView({ behavior: 'smooth' });
-}
-
-// Initialize
-document.addEventListener('DOMContentLoaded', function() {
-    toggleMarketplaceFields();
-});
 </script>
 {% endblock %}

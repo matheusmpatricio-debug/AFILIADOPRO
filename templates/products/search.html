@@ -5,6 +5,7 @@
     .search-result-card {
         cursor: pointer;
         transition: all 0.2s ease;
+        border-left: 4px solid transparent;
     }
     .search-result-card:hover {
         background-color: #373746;
@@ -13,7 +14,7 @@
     }
     .search-result-card.selected {
         background-color: #2563eb;
-        border-color: #3b82f6;
+        border-left-color: #3b82f6;
     }
     .filter-active {
         background-color: #373746;
@@ -128,6 +129,22 @@
 
         <!-- Results Grid -->
         <div id="results-grid" class="mt-4 hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+        <!-- Actions -->
+        <div id="actions-section" class="mt-4 hidden flex gap-2">
+            <button type="button" onclick="saveSelectedProducts()"
+                    class="px-4 py-2 bg-green-600 text-white rounded-md text-xs hover:bg-green-500">
+                Adicionar Produtos Selecionados
+            </button>
+            <button type="button" onclick="saveAllProducts()"
+                    class="px-4 py-2 bg-blue-600 text-white rounded-md text-xs hover:bg-blue-500">
+                Adicionar Todos os Resultados
+            </button>
+            <button type="button" onclick="saveAllResults()"
+                    class="px-4 py-2 bg-purple-600 text-white rounded-md text-xs hover:bg-purple-500">
+                Salvar Todos
+            </button>
+        </div>
     </div>
 
     <!-- Selected Products -->
@@ -152,8 +169,11 @@
 </div>
 
 <script>
-// Store products globally
-window.searchResultsProducts = [];
+// Store products globally - use var to avoid "Assignment to constant variable" error
+// when page is reloaded or HTMX swaps content
+if (typeof window.searchResultsProducts === 'undefined') {
+    window.searchResultsProducts = [];
+}
 let selectedProducts = new Set();
 
 // Search products on Shopee
@@ -230,10 +250,16 @@ async function searchShopee() {
                             </div>
                             ${commissionRate > 0 ? `<div class="text-xs text-blue-400 mt-1">Comissão: ${commissionRate}%</div>` : ''}
                         </div>
-                        <label class="flex items-center ml-2">
-                            <input type="checkbox" class="rounded-md border-gray-600 bg-gray-700 text-primary h-4 w-4"
-                                   onchange="toggleSelection(${index}, this.checked)">
-                        </label>
+                        <div class="flex flex-col gap-1">
+                            <button type="button" onclick="fillFormFromIndex(${index})"
+                                    class="px-2 py-0.5 bg-primary text-white rounded text-xs hover:bg-blue-600">
+                                Preencher
+                            </button>
+                            <label class="flex items-center">
+                                <input type="checkbox" class="rounded-md border-gray-600 bg-gray-700 text-primary h-4 w-4"
+                                       onchange="toggleSelection(${index}, this.checked)">
+                            </label>
+                        </div>
                     </div>
                     ${p.image_url ? `<img src="${p.image_url}" class="h-16 w-16 rounded-md mt-2 object-cover" alt="${escapedTitle}">` : ''}
                 </div>
@@ -417,6 +443,77 @@ function fillSelectedProducts() {
     alert('Dados preenchidos no formulário! Verifique e salve.');
 }
 
+// Fill form from product index (used in product cards)
+function fillFormFromIndex(index) {
+    const product = window.searchResultsProducts?.[index];
+    if (!product) {
+        alert('Produto não encontrado');
+        return;
+    }
+
+    // Navigate to the add product form with product data in localStorage
+    const productData = {
+        marketplace: 'Shopee',
+        external_id: product.external_id || '',
+        title: product.title || '',
+        price: parseFloat(product.price) || 0,
+        category: product.category || '',
+        rating: parseFloat(product.rating) || 0,
+        discount_pct: parseFloat(product.discount_pct) || 0,
+        product_url: product.product_url || '',
+        affiliate_url: product.affiliate_url || '',
+        image_url: product.image_url || '',
+        seller_name: product.seller_name || '',
+        commission_rate: parseFloat(product.commissionRate) || 0,
+        reviews_count: product.reviews_count || 0,
+        sales_count: product.sales_count || 0
+    };
+
+    // Save to localStorage to be picked up by the form
+    try {
+        localStorage.setItem('prefill_product_new', JSON.stringify(productData));
+    } catch (e) {
+        console.error('Error saving to localStorage:', e);
+    }
+
+    // Navigate to the add product form page
+    window.location.href = '/products/add';
+}
+
+// Fill form from product element (used in search results)
+function fillFormFromElement(element, index) {
+    const product = window.searchResultsProducts?.[index];
+    if (!product) return;
+
+    // Navigate to the add product form with product data in localStorage
+    const productData = {
+        marketplace: 'Shopee',
+        external_id: product.external_id || '',
+        title: product.title || '',
+        price: parseFloat(product.price) || 0,
+        category: product.category || '',
+        rating: parseFloat(product.rating) || 0,
+        discount_pct: parseFloat(product.discount_pct) || 0,
+        product_url: product.product_url || '',
+        affiliate_url: product.affiliate_url || '',
+        image_url: product.image_url || '',
+        seller_name: product.seller_name || '',
+        commission_rate: parseFloat(product.commissionRate) || 0,
+        reviews_count: product.reviews_count || 0,
+        sales_count: product.sales_count || 0
+    };
+
+    // Save to localStorage to be picked up by the form
+    try {
+        localStorage.setItem('prefill_product_new', JSON.stringify(productData));
+    } catch (e) {
+        console.error('Error saving to localStorage:', e);
+    }
+
+    // Navigate to the add product form page
+    window.location.href = '/products/add';
+}
+
 // Add selected products (multi-select)
 function addSelectedProducts() {
     if (selectedProducts.size === 0) {
@@ -428,6 +525,201 @@ function addSelectedProducts() {
     alert(`${count} produto(s) selecionado(s). Agora vá para o cadastro e preencha manualmente.`);
     // Navigate to add product page
     window.location.href = '/products/add';
+}
+
+// Save selected products directly to database
+async function saveSelectedProducts() {
+    if (selectedProducts.size === 0) {
+        alert('Selecione pelo menos um produto');
+        return;
+    }
+
+    const productIndices = [...selectedProducts];
+    const products = productIndices.map(idx => {
+        const p = window.searchResultsProducts[idx];
+        const card = document.querySelector(`[data-product-idx="${idx}"]`);
+        return {
+            marketplace: card.getAttribute('data-marketplace') || 'Shopee',
+            external_id: p.external_id || '',
+            title: p.title || '',
+            price: parseFloat(card.getAttribute('data-price')) || 0,
+            category: card.getAttribute('data-category') || '',
+            rating: parseFloat(card.getAttribute('data-rating')) || 0,
+            discount_pct: parseFloat(card.getAttribute('data-discount')) || 0,
+            product_url: card.getAttribute('data-product-url') || '',
+            affiliate_url: card.getAttribute('data-affiliate-url') || '',
+            image_url: card.getAttribute('data-image-url') || '',
+            commission_rate: parseFloat(card.getAttribute('data-commission')) || 0
+        };
+    });
+
+    try {
+        const response = await fetch('/products/create/batch', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': document.querySelector('input[name="csrf_token"]')?.value || ''
+            },
+            body: JSON.stringify(products)
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+            alert(`${result.created_count} produto(s) adicionado(s) com sucesso!`);
+            window.location.reload();
+        } else {
+            alert(`Erro: ${result.error || 'Falhou'}`);
+        }
+    } catch (error) {
+        console.error('Error saving products:', error);
+        alert('Erro ao salvar produtos. Tente novamente.');
+    }
+}
+
+// Save all search results directly to database (auto-save)
+async function saveAllResults() {
+    if (!window.searchResultsProducts || window.searchResultsProducts.length === 0) {
+        alert('Nenhum produto para salvar');
+        return;
+    }
+
+    const count = window.searchResultsProducts.length;
+    const confirmResult = confirm(`Salvar todos os ${count} produtos encontrados ao cadastro?`);
+    if (!confirmResult) return;
+
+    const products = window.searchResultsProducts.map(p => ({
+        marketplace: 'Shopee',
+        external_id: p.external_id || '',
+        title: p.title || '',
+        price: parseFloat(p.price) || 0,
+        category: '',
+        rating: parseFloat(p.rating) || 0,
+        discount_pct: parseFloat(p.discount_pct) || 0,
+        product_url: p.product_url || '',
+        affiliate_url: p.affiliate_url || '',
+        image_url: p.image_url || '',
+        commission_rate: parseFloat(p.commissionRate) || 0
+    }));
+
+    try {
+        const response = await fetch('/products/create/batch', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': document.querySelector('input[name="csrf_token"]')?.value || ''
+            },
+            body: JSON.stringify(products)
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+            alert(`${result.created_count} produto(s) adicionado(s) com sucesso!`);
+            window.location.reload();
+        } else {
+            alert(`Erro: ${result.error || 'Falhou'}`);
+        }
+    } catch (error) {
+        console.error('Error saving products:', error);
+        alert('Erro ao salvar produtos. Tente novamente.');
+    }
+}
+
+// Save a single product from search result
+async function saveProductFromCard(cardIndex) {
+    const p = window.searchResultsProducts[cardIndex];
+    if (!p) {
+        alert('Produto não encontrado');
+        return;
+    }
+
+    const card = document.querySelector(`[data-product-idx="${cardIndex}"]`);
+
+    try {
+        const response = await fetch('/products/save', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': document.querySelector('input[name="csrf_token"]')?.value || ''
+            },
+            body: JSON.stringify({
+                marketplace: card.getAttribute('data-marketplace') || 'Shopee',
+                external_id: p.external_id || '',
+                title: p.title || '',
+                price: parseFloat(card.getAttribute('data-price')) || 0,
+                category: card.getAttribute('data-category') || '',
+                rating: parseFloat(card.getAttribute('data-rating')) || 0,
+                discount_pct: parseFloat(card.getAttribute('data-discount')) || 0,
+                product_url: card.getAttribute('data-product-url') || '',
+                affiliate_url: card.getAttribute('data-affiliate-url') || '',
+                image_url: card.getAttribute('data-image-url') || '',
+                commission_rate: parseFloat(card.getAttribute('data-commission')) || 0
+            })
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+            alert('Produto salvo com sucesso!');
+            selectedProducts.add(cardIndex);
+            updateSelectedDisplay();
+        } else {
+            alert(`Erro: ${result.error || 'Falhou'}`);
+        }
+    } catch (error) {
+        console.error('Error saving product:', error);
+        alert('Erro ao salvar produto.');
+    }
+}
+
+// Save all search results directly to database
+async function saveAllProducts() {
+    if (!window.searchResultsProducts || window.searchResultsProducts.length === 0) {
+        alert('Nenhum produto para salvar');
+        return;
+    }
+
+    const count = window.searchResultsProducts.length;
+    const confirmResult = confirm(`Você quer adicionar todos os ${count} produtos encontrados ao cadastro?`);
+    if (!confirmResult) return;
+
+    const products = window.searchResultsProducts.map(p => ({
+        marketplace: 'Shopee',
+        external_id: p.external_id || '',
+        title: p.title || '',
+        price: parseFloat(p.price) || 0,
+        category: '',
+        rating: parseFloat(p.rating) || 0,
+        discount_pct: parseFloat(p.discount_pct) || 0,
+        product_url: p.product_url || '',
+        affiliate_url: p.affiliate_url || '',
+        image_url: p.image_url || '',
+        commission_rate: parseFloat(p.commissionRate) || 0
+    }));
+
+    try {
+        const response = await fetch('/products/create/batch', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': document.querySelector('input[name="csrf_token"]')?.value || ''
+            },
+            body: JSON.stringify(products)
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+            alert(`${result.created_count} produto(s) adicionado(s) com sucesso!`);
+            window.location.reload();
+        } else {
+            alert(`Erro: ${result.error || 'Falhou'}`);
+        }
+    } catch (error) {
+        console.error('Error saving products:', error);
+        alert('Erro ao salvar produtos. Tente novamente.');
+    }
 }
 
 // Clear all selections

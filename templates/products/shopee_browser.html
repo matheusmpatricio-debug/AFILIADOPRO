@@ -1,0 +1,252 @@
+{% extends "base.html" %}
+{% block title %}Navegar Produtos - AfiliadoPro{% endblock %}
+{% block head_extra %}
+<style>
+    .product-card {
+        cursor: pointer;
+        transition: all 0.2s ease;
+        border-left: 4px solid transparent;
+    }
+    .product-card:hover {
+        background-color: #373746;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+    }
+    .product-card.selected {
+        background-color: #2563eb;
+        border-left-color: #3b82f6;
+    }
+    .star-rating {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+    }
+    .star {
+        color: #fbbf24;
+        font-size: 16px;
+    }
+    .star.empty {
+        color: #374151;
+    }
+    .badge {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 9999px;
+        font-size: 10px;
+        font-weight: 500;
+    }
+    .badge-shopee { background-color: #ff4d4f; color: white; }
+    .badge-approved { background-color: #34d399; color: #1a1a1a; }
+    .badge-pending { background-color: #fbbf24; color: #1a1a1a; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="flex justify-between items-center">
+        <div>
+            <h1 class="text-2xl font-bold text-white">Navegar Produtos Shopee</h1>
+            <p class="text-gray-400 text-xs">Explore e adicione produtos diretamente da Shopee</p>
+        </div>
+        <div class="flex gap-2">
+            <a href="{{ url_for('products.list_products') }}"
+               class="inline-flex items-center justify-center rounded-md border border-transparent bg-gray-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-gray-600">
+                <svg class="-ml-1 mr-1 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+                Voltar
+            </a>
+        </div>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="bg-gray-800 rounded-lg p-4">
+        <form method="GET" action="{{ url_for('products.shopee_browser') }}" class="flex gap-2">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else '' }}">
+            <div class="flex-1">
+                <input type="text" name="q" value="{{ search_term }}"
+                       class="w-full rounded-md border-gray-600 bg-gray-700 text-white text-xs py-2 px-3"
+                       placeholder="Digite um termo para buscar produtos...">
+            </div>
+            <button type="submit"
+                    class="px-4 py-2 bg-primary text-white rounded-md text-xs hover:bg-blue-600">
+                Buscar
+            </button>
+            {% if search_term %}
+            <a href="{{ url_for('products.shopee_browser') }}"
+               class="px-3 py-2 bg-gray-600 text-white rounded-md text-xs hover:bg-gray-500">
+                Limpar
+            </a>
+            {% endif %}
+        </form>
+    </div>
+
+    {% if products %}
+    <!-- Products Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {% for product in products %}
+        <div class="bg-gray-800 rounded-lg p-4 product-card"
+             data-title="{{ product.productName | e }}"
+             data-price="{{ product.price or 0 }}"
+             data-ship="{{ product.shipFee or 0 }}"
+             data-rating="{{ product.starRating or 0 }}"
+             data-commission="{{ product.commissionRate or 0 }}"
+             data-category="{{ product.categoryName | e }}"
+             data-seller="{{ product.sellerName | e }}"
+             data-product-url="{{ product.productLink | e }}"
+             data-affiliate-url="{{ product.affiliateLink | e }}"
+             data-image-url="{{ product.imageUrl | e }}"
+             data-marketplace="Shopee"
+             data-discount="{{ product.discount or 0 }}"
+             data-seller-id="{{ product.sellerId or '' }}"
+             data-item-id="{{ product.itemId or '' }}">
+            <div class="flex justify-between items-start mb-2">
+                <div class="flex-1">
+                    <div class="text-xs font-medium text-white truncate mb-1">{{ product.productName }}</div>
+                    <div class="star-rating mb-1">
+                        {% set rating = product.starRating|float(0) %}
+                        {% for i in range(1, 6) %}
+                            <span class="star {% if i <= rating %} {% endif %}">{{ '*' if i <= rating else '★' }}</span>
+                        {% endfor %}
+                        <span class="text-xs text-gray-500 ml-1">({{ "%.1f"|format(rating) }})</span>
+                    </div>
+                    <div class="text-xs text-gray-400 mb-1">
+                        R$ {{ "%.2f"|format(product.price) }}
+                        {% if product.discount and product.discount > 0 %}
+                            <span class="text-green-400">(-{{ product.discount }}%)</span>
+                        {% endif %}
+                    </div>
+                    <div class="text-xs text-gray-500 truncate">{{ product.sellerName }}</div>
+                </div>
+            </div>
+            {% if product.imageUrl %}
+            <img src="{{ product.imageUrl }}" class="h-20 w-20 rounded-md mb-2 object-cover" alt="{{ product.productName }}">
+            {% endif %}
+            <div class="text-xs text-gray-400 mb-2">{{ product.categoryName }}</div>
+            <button type="button"
+                    onclick="selectProduct('{{ product.itemId }}', '{{ product.productName | e }}', {{ product.price }}, '{{ product.productLink | e }}', '{{ product.affiliateLink | e }}', '{{ product.imageUrl | e }}', '{{ product.sellerName | e }}', {{ product.starRating or 0 }}, {{ product.discount or 0 }})"
+                    class="w-full px-3 py-1.5 bg-primary text-white rounded-md text-xs hover:bg-blue-600">
+                Preencher Formulário
+            </button>
+            <a href="javascript:void(0)"
+               onclick="fillFormWithProduct('{{ product.itemId }}', '{{ product.productName | e }}', {{ product.price }}, '{{ product.productLink | e }}', '{{ product.affiliateLink | e }}', '{{ product.imageUrl | e }}', '{{ product.sellerName | e }}', {{ product.starRating or 0 }}, {{ product.discount or 0 }}, '{{ product.categoryName | e }}', '{{ product.sellerId or '' }}', '{{ product.itemId or '' }}')"
+               class="block w-full mt-2 px-3 py-1.5 bg-gray-700 text-white rounded-md text-xs hover:bg-gray-600 text-center">
+                Ver/Editar Produto
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    <div class="flex justify-center gap-2">
+        {% if page > 1 %}
+        <a href="{{ url_for('products.shopee_browser', page=page-1, q=search_term) }}"
+           class="px-3 py-1.5 bg-gray-700 text-white rounded-md text-xs hover:bg-gray-600">
+            Anterior
+        </a>
+        {% endif %}
+        <span class="px-3 py-1.5 text-xs text-gray-400">
+            Página {{ page }}
+        </span>
+        <a href="{{ url_for('products.shopee_browser', page=page+1, q=search_term) }}"
+           class="px-3 py-1.5 bg-primary text-white rounded-md text-xs hover:bg-blue-600">
+            Próxima
+        </a>
+    </div>
+
+    {% else %}
+    <!-- Empty State -->
+    <div class="text-center py-12 bg-gray-800 rounded-lg">
+        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 13h6m-3 3v-6M12 18a8 8 0 10-6-6h4a4 4 0 100-8 8 8 0 00-6 6h.01a7.99 7.99 0 0015.98-.1A8 8 0 0018 10z" clip-rule="evenodd"/>
+        </svg>
+        <h3 class="mt-2 text-sm font-medium text-gray-200">{% if search_term %}Nenhum produto encontrado{% else %}Nenhum produto disponível{% endif %}</h3>
+        <p class="mt-1 text-sm text-gray-400">
+            {% if search_term %}
+            Faça uma nova busca com termos diferentes.
+            {% else %}
+            Conecte a API Shopee para visualizar produtos.
+            {% endif %}
+        </p>
+        <div class="mt-6">
+            <a href="{{ url_for('products.create') }}"
+               class="inline-flex items-center justify-center rounded-md border border-transparent bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-blue-600">
+                <svg class="-ml-1 mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                </svg>
+                Adicionar Primeiro Produto
+            </a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+// Fill form with product data (fills form on the current add/edit page)
+function fillFormWithProduct(itemId, title, price, productUrl, affiliateUrl, imageUrl, sellerName, rating, discount, category, sellerId, externalId) {
+    const productData = {
+        marketplace: 'Shopee',
+        external_id: externalId || itemId,
+        title: title,
+        price: parseFloat(price) || 0,
+        category: category || '',
+        rating: parseFloat(rating) || 0,
+        discount_pct: parseFloat(discount) || 0,
+        product_url: productUrl || '',
+        affiliate_url: affiliateUrl || '',
+        image_url: imageUrl || '',
+        seller_name: sellerName || '',
+        commission_rate: 0,
+        reviews_count: 0,
+        sales_count: 0
+    };
+
+    // Save to localStorage for form prefill
+    try {
+        localStorage.setItem('prefill_product_new', JSON.stringify(productData));
+    } catch (e) {
+        console.error('Error saving to localStorage:', e);
+    }
+
+    // Navigate to new product form - the form will pick up the data
+    window.location.href = '/products/add';
+}
+
+// Select product and save to database directly
+function selectProduct(itemId, title, price, productUrl, affiliateUrl, imageUrl, sellerName, rating, discount) {
+    const productData = {
+        marketplace: 'Shopee',
+        external_id: itemId,
+        title: title,
+        price: parseFloat(price) || 0,
+        category: '',
+        rating: parseFloat(rating) || 0,
+        discount_pct: parseFloat(discount) || 0,
+        product_url: productUrl || '',
+        affiliate_url: affiliateUrl || '',
+        image_url: imageUrl || '',
+        seller_name: sellerName || '',
+        commission_rate: 0,
+        reviews_count: 0,
+        sales_count: 0
+    };
+
+    // Save to localStorage for form prefill
+    try {
+        localStorage.setItem('prefill_product_new', JSON.stringify(productData));
+    } catch (e) {
+        console.error('Error saving to localStorage:', e);
+    }
+
+    // Navigate to new product form
+    window.location.href = '/products/add';
+}
+
+// Get CSRF token
+function getCSRFToken() {
+    const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+    if (token) return token;
+    return document.querySelector('input[name="csrf_token"]')?.value || '';
+}
+</script>
+{% endblock %}

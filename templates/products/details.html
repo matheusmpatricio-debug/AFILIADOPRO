@@ -1,0 +1,377 @@
+{% extends "base.html" %}
+{% block title %}{{ product.title }} - Detalhes - AfiliadoPro{% endblock %}
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="flex justify-between items-center">
+        <div>
+            <h1 class="text-2xl font-bold text-white">Detalhes do Produto</h1>
+            <p class="text-gray-400">Visualize e publique seu produto afiliado</p>
+        </div>
+        <div class="flex gap-2">
+            <a href="{{ url_for('products.list_products') }}"
+               class="inline-flex items-center justify-center rounded-md border border-transparent bg-gray-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-gray-600">
+                <svg class="-ml-1 mr-1 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+                Voltar
+            </a>
+            <a href="{{ url_for('products.edit', product_id=product.id) }}"
+               class="inline-flex items-center justify-center rounded-md border border-transparent bg-primary px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-600">
+                <svg class="-ml-1 mr-1 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536M7 13l4 4 4-4M6 6h12v12H6V6z"/>
+                </svg>
+                Editar
+            </a>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Product Image -->
+        <div class="lg:col-span-1">
+            <div class="bg-gray-800 rounded-lg p-4">
+                {% if product.image_url %}
+                <img src="{{ product.image_url }}" alt="{{ product.title }}" class="w-full rounded-md object-cover">
+                {% else %}
+                <div class="bg-gray-700 rounded-md h-64 flex items-center justify-center">
+                    <svg class="h-16 w-16 text-gray-500" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M21 4H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H3V6l18 12z"/>
+                    </svg>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Product Info -->
+        <div class="lg:col-span-2">
+            <div class="bg-gray-800 rounded-lg p-6">
+                <h2 class="text-xl font-bold text-white mb-4">{{ product.title }}</h2>
+
+                <div class="space-y-4">
+                    <!-- Price Section -->
+                    <div class="flex items-center gap-4">
+                        <span class="text-2xl font-bold text-green-400">R$ {{ product.price|float if product.price else 0 }}</span>
+                        {% set orig_price = product.original_price|float if product.original_price else 0 %}
+                        {% set disc_pct = product.discount_pct|float if product.discount_pct else 0 %}
+                        {% if disc_pct and disc_pct > 0 %}
+                        <span class="text-sm text-gray-400 line-through">R$ {{ "%.2f"|format(orig_price) }}</span>
+                        <span class="text-xs bg-red-600 text-white px-2 py-1 rounded">{{ "%.1f"|format(disc_pct) }}% OFF</span>
+                        {% endif %}
+                    </div>
+
+                    <!-- Marketplace and Seller -->
+                    <div class="flex items-center gap-4 text-sm text-gray-400">
+                        <span class="font-medium text-white">{{ product.marketplace or 'N/A' }}</span>
+                        <span>•</span>
+                        <span>{% if product.seller_name %}{{ product.seller_name }}{% else %}Sem vendedor{% endif %}</span>
+                    </div>
+
+                    <!-- Rating -->
+                    {% if product.rating %}
+                    <div class="flex items-center gap-2">
+                        <div class="flex text-yellow-400">
+                            {% for i in range(1, 6) %}
+                            <svg class="h-4 w-4" fill="{{ 'currentColor' if i <= product.rating else 'none' }}" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-1.151 1.693-1.151 1.993 0l1.399 4.417a2 2 0 001.793 1.175h4.932c.996 0 1.355 1.33.316 1.819l-3.973 2.228a2 2 0 00-.876 1.441v4.916c0 .546.413.991.952.991h.927c.996 0 1.355 1.33.316 1.819l-3.973 2.228a2 2 0 00-.876 1.441v4.916c0 .546.413.991.952.991h.927c.996 0 1.355 1.33.316 1.819l-3.973 2.228a2 2 0 00-.876 1.441v4.916c0 .546.413.991.952.991h.927c.996 0 1.355 1.33.316 1.819l-3.973 2.228a2 2 0 00-.876 1.441v4.916c0 .546.413.991.952.991h.927c.996 0 1.355 1.33.316 1.819l-3.973 2.228a2 2 0 00-.876 1.441v4.916c0 .546.413.991.952.991h.927c.996 0 1.355 1.33.316 1.819l-3.973 2.228a2 2 0 00-.876 1.441v4.916C12 20.947 12.444 21 13 21h.927c.546 0 1-.454 1-.991v-4.916a2 2 0 011.793-1.175h4.932a2 2 0 001.793-1.175l1.399-4.417c.3-1.151 1.323-1.151 1.623 0l4.538 13.117a2 2 0 01-1.626 2.776H8.747a2 2 0 01-1.626-2.776L4.58 4.476a2 2 0 00-1.793-1.175H2c-.552 0-.99.447-1 1v.5L.5 6.927a2 2 0 00-1.5 1.819v.927c0 .552.447 1 1 1h.927c.552 0 1-.447 1-1V8.747a2 2 0 011.5-1.819L6.5 4.073c.3-.953 1.247-.953 1.5 0l4.538 13.117a2 2 0 01-1.626 2.776H2.48a2 2 0 01-1.626-2.776L.5 8.747a2 2 0 00-1.5-1.819V6c0-.552.447-1 1-1h.927c.552 0 1-.447 1-1V3.5c0-.552.447-1 1-1h.927c.553 0 1 .447 1 1v.5a2 2 0 011.5 1.819l.27.773a2 2 0 001.727 1.727l.773.27c.3.953 1.247.953 1.5 0l.27-.773a2 2 0 001.727-1.727l.27-.773c.3-.953 1.247-.953 1.5 0l.27.773a2 2 0 001.727 1.727l.773.27c.3.953 1.247.953 1.5 0l.27-.773a2 2 0 001.727-1.727l.27-.773a2 2 0 001.727-1.727l.27-.773c.3-.953 1.247-.953 1.5 0l.27.773a2 2 0 001.727 1.727l.773.27c.3.953 1.247.953 1.5 0l.27-.773a2 2 0 001.727-1.727l.27-.773a2 2 0 001.727-1.727l.27-.773c.3-.953 1.247-.953 1.5 0l.27.773a2 2 0 001.727 1.727l.773.27c.3.953 1.247.953 1.5 0l.27-.773a2 2 0 001.727-1.727l.27-.773a2 2 0 001.727-1.727l.27-.773c.3-.953 1.247-.953 1.5 0l.27.773a2 2 0 001.727 1.727l.773.27a2 2 0 001.727-1.727l.27-.773a2 2 0 01-1.727-1.727l-.27-.773a2 2 0 01-1.727-1.727l-.773-.27a2 2 0 01-1.727-1.727l-.27-.773a2 2 0 01-1.727-1.727l-.27-.773a2 2 0 01-1.727-1.727l-.773-.27a2 2 0 01-1.727-1.727l-.27-.773a2 2 0 01-1.727-1.727l-.27-.773a2 2 0 01-1.727-1.727l-.773-.27a2 2 0 0z"></path>
+                            </svg>
+                            {% endfor %}
+                        </div>
+                        <span class="text-sm text-gray-400">({{ "%.1f"|format(product.rating) }}/5)</span>
+                    {% endif %}
+
+                    <!-- Category and Status -->
+                    <div class="flex items-center gap-4 text-sm">
+                        <span class="text-gray-400">Categoria: {{ product.category or 'N/A' }}</span>
+                        <span class="px-2 py-1 text-xs rounded-full {% if product.status == 'aprovado' or product.status == 'publicado' %}bg-green-100 text-green-800{% elif product.status == 'candidato' %}bg-yellow-100 text-yellow-800{% else %}bg-red-100 text-red-800{% endif %}">
+                            {{ product.status or 'candidato' }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Publish Now Section -->
+    <div class="bg-gray-800 rounded-lg p-6">
+        <h2 class="text-xl font-bold text-white mb-4">Publicar Produto</h2>
+
+        <!-- Publish Button -->
+        <div class="mb-6">
+            <button onclick="openPublishModal()"
+                    class="inline-flex items-center justify-center rounded-md border border-transparent bg-green-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-green-500">
+                <svg class="-ml-1 mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4M12 16l4-4M12 4v16M12 4v16M12 4v16M12 4v16"/>
+                </svg>
+                PUBLICAR AGORA
+            </button>
+        </div>
+
+        <div class="border-t border-gray-700 pt-4">
+            <h3 class="text-sm font-medium text-gray-400 mb-2">Opções de Publicação</h3>
+            <ul class="text-sm text-gray-300 space-y-2">
+                <li class="flex items-start">
+                    <svg class="h-5 w-5 text-green-400 mr-2 mt-0.5" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M9 12l2 2 4-4"/>
+                    </svg>
+                    Configurações personalizadas para cada publicação
+                </li>
+                <li class="flex items-start">
+                    <svg class="h-5 w-5 text-green-400 mr-2 mt-0.5" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M9 12l2 2 4-4"/>
+                    </svg>
+                    Respostas para comentários configuráveis
+                </li>
+                <li class="flex items-start">
+                    <svg class="h-5 w-5 text-green-400 mr-2 mt-0.5" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M9 12l2 2 4-4"/>
+                    </svg>
+                    Mensagens automáticas para clientes
+                </li>
+                <li class="flex items-start">
+                    <svg class="h-5 w-5 text-green-400 mr-2 mt-0.5" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M9 12l2 2 4-4"/>
+                    </svg>
+                    Descrições otimizadas para Telegram
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<!-- Publish Modal -->
+<div id="publish-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+    <div class="bg-gray-800 rounded-lg p-6 w-full max-w-2xl mx-4">
+        <h3 class="text-xl font-bold text-white mb-4">Configurar Publicação</h3>
+
+        <div class="space-y-4">
+            <!-- Social Media Selection -->
+            <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">Plataformas</label>
+                <div class="flex gap-3">
+                    <label class="flex items-center">
+                        <input type="checkbox" id="platform-instagram" checked class="rounded-md border-gray-600 bg-gray-700 text-primary h-4 w-4 mr-2">
+                        <span class="text-gray-300">Instagram</span>
+                    </label>
+                    <label class="flex items-center">
+                        <input type="checkbox" id="platform-facebook" checked class="rounded-md border-gray-600 bg-gray-700 text-primary h-4 w-4 mr-2">
+                        <span class="text-gray-300">Facebook</span>
+                    </label>
+                    <label class="flex items-center">
+                        <input type="checkbox" id="platform-telegram" checked class="rounded-md border-gray-600 bg-gray-700 text-primary h-4 w-4 mr-2">
+                        <span class="text-gray-300">Telegram</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Comment Response -->
+            <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">Resposta para Comentários</label>
+                <textarea id="comment-response" rows="3"
+                          class="w-full rounded-md border-gray-600 bg-gray-700 text-white text-sm py-2 px-3"
+                          placeholder="Mensagem automática para respostas a comentários...">{{ product.comment_response or '' }}</textarea>
+            </div>
+
+            <!-- Message Settings -->
+            <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">Mensagem para Clientes</label>
+                <textarea id="client-message" rows="3"
+                          class="w-full rounded-md border-gray-600 bg-gray-700 text-white text-sm py-2 px-3"
+                          placeholder="Mensagem personalizada a ser enviada ao cliente...">{{ product.client_message or '' }}</textarea>
+            </div>
+
+            <!-- Telegram Description -->
+            <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">Descrição para Telegram</label>
+                <textarea id="telegram-description" rows="3"
+                          class="w-full rounded-md border-gray-600 bg-gray-700 text-white text-sm py-2 px-3"
+                          placeholder="Descrição curta e otimizada para Telegram...">{{ product.telegram_description or '' }}</textarea>
+            </div>
+        </div>
+
+        <div class="mt-6 flex justify-end gap-3">
+            <button type="button" onclick="closePublishModal()"
+                    class="px-4 py-2 rounded-md text-sm font-medium text-gray-300 bg-gray-700 hover:bg-gray-600">
+                Cancelar
+            </button>
+            <button type="button" onclick="publishProduct()"
+                    class="px-4 py-2 rounded-md text-sm font-medium text-white bg-green-600 hover:bg-green-500">
+                Publicar
+            </button>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block head_extra %}
+<meta name="csrf-token" content="{{ csrf_token() if csrf_token is defined else '' }}">
+<style>
+    #publish-modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 50;
+    }
+    #publish-modal .fixed {
+        position: relative;
+    }
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+console.log('Product details script loaded');
+
+const PRODUCT_ID = {{ product.id | tojson }};
+const PRODUCT = {{ product|tojson }};
+
+console.log('Product ID:', PRODUCT_ID);
+console.log('Product data:', PRODUCT);
+
+// Initialize modal with product's current values
+function initPublishModal() {
+    if (!PRODUCT) {
+        console.error('No product data available');
+        return;
+    }
+
+    const platforms = PRODUCT.platforms || {};
+
+    console.log('Initializing modal with platforms:', platforms);
+
+    // Set platforms checkboxes by ID
+    const instagramCb = document.getElementById('platform-instagram');
+    const facebookCb = document.getElementById('platform-facebook');
+    const telegramCb = document.getElementById('platform-telegram');
+
+    console.log('Instagram checkbox:', instagramCb ? 'found' : 'NOT FOUND');
+    console.log('Facebook checkbox:', facebookCb ? 'found' : 'NOT FOUND');
+    console.log('Telegram checkbox:', telegramCb ? 'found' : 'NOT FOUND');
+
+    if (instagramCb) instagramCb.checked = !!platforms.instagram;
+    if (facebookCb) facebookCb.checked = !!platforms.facebook;
+    if (telegramCb) telegramCb.checked = !!platforms.telegram;
+
+    // Set text areas
+    const commentResponse = document.getElementById('comment-response');
+    const clientMessage = document.getElementById('client-message');
+    const telegramDescription = document.getElementById('telegram-description');
+
+    if (commentResponse) commentResponse.value = PRODUCT.comment_response || '';
+    if (clientMessage) clientMessage.value = PRODUCT.client_message || '';
+    if (telegramDescription) telegramDescription.value = PRODUCT.telegram_description || '';
+}
+
+function openPublishModal() {
+    initPublishModal();
+    const modal = document.getElementById('publish-modal');
+    if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+}
+
+function closePublishModal() {
+    const modal = document.getElementById('publish-modal');
+    if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }
+}
+
+async function publishProduct() {
+    // Get platform checkboxes - check if they exist first
+    const instagramCb = document.getElementById('platform-instagram');
+    const facebookCb = document.getElementById('platform-facebook');
+    const telegramCb = document.getElementById('platform-telegram');
+
+    console.log('Checkbox elements:', {
+        instagram: instagramCb ? 'exists' : 'NOT FOUND',
+        facebook: facebookCb ? 'exists' : 'NOT FOUND',
+        telegram: telegramCb ? 'exists' : 'NOT FOUND'
+    });
+
+    const platforms = {
+        instagram: instagramCb ? instagramCb.checked : false,
+        facebook: facebookCb ? facebookCb.checked : false,
+        telegram: telegramCb ? telegramCb.checked : false
+    };
+
+    console.log('Selected platforms:', platforms);
+
+    const commentResponseEl = document.getElementById('comment-response');
+    const clientMessageEl = document.getElementById('client-message');
+    const telegramDescriptionEl = document.getElementById('telegram-description');
+
+    const commentResponse = commentResponseEl ? commentResponseEl.value : '';
+    const clientMessage = clientMessageEl ? clientMessageEl.value : '';
+    const telegramDescription = telegramDescriptionEl ? telegramDescriptionEl.value : '';
+
+    console.log('Publishing product:', {
+        productId: PRODUCT_ID,
+        platforms: platforms,
+        commentResponse,
+        clientMessage,
+        telegramDescription
+    });
+
+    // Update product with new settings
+    try {
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+        console.log('CSRF Token:', csrfToken ? 'present' : 'missing');
+
+        const response = await fetch(`/products/${PRODUCT_ID}/publish`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrfToken
+            },
+            body: JSON.stringify({
+                platforms: platforms,
+                comment_response: commentResponse,
+                client_message: clientMessage,
+                telegram_description: telegramDescription
+            })
+        });
+
+        console.log('Response status:', response.status);
+        const result = await response.json();
+        console.log('Response data:', result);
+
+        if (result.success) {
+            // Mostrar detalhes das publicações
+            let message = 'Produto publicado com sucesso!';
+            if (result.results) {
+                const failed = [];
+                const published = [];
+                for (const [platform, res] of Object.entries(result.results)) {
+                    if (res.status === 'publicado') {
+                        published.push(platform);
+                    } else if (res.status === 'erro') {
+                        failed.push(`${platform}: ${res.error_message || res.raw || 'Erro desconhecido'}`);
+                    } else {
+                        published.push(platform);
+                    }
+                }
+                if (published.length > 0) {
+                    message += `\nPlataformas publicadas: ${published.join(', ')}.`;
+                }
+                if (failed.length > 0) {
+                    message += `\nErros: ${failed.join('; ')}`;
+                }
+            }
+            alert(message);
+            closePublishModal();
+            // Refresh or redirect as needed
+        } else {
+            alert('Erro ao publicar: ' + (result.error || 'TenteNovamente'));
+        }
+    } catch (error) {
+        console.error('Error publishing product:', error);
+        alert('Erro ao publicar o produto. Tente novamente.');
+    }
+}
+</script>
+{% endblock %}

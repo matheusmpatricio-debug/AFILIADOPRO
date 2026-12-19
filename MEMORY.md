@@ -1,3 +1,6 @@
-- [Search Bug Fix](memory/search-bug-fix.md) - Correção do acesso à estrutura da API Shopee na busca de produtos
-- [search-url-fix](memory/search-url-fix.md) - Correção da busca por URL na Shopee - erro "Assignment to constant variable"
-- [search-page-filters](memory/search-page-filters.md) - Página de busca com filtros de preço e avaliação para produtos Shopee
+- [Scheduling Implementation Complete](memory/scheduling-implementation-complete.md) - Implementação dos posts agendados está completa
+- [Performance Tests Added](memory/performance-tests.md) - Novos testes de performance para validar metas de desempenho do ciclo de publicação
+- [Search Bug Fix](memory/search-bug-fix.md) - Correção de bug na busca de produtos
+- [Search URL Fix](memory/search-url-fix.md) - Correção de URLs de busca
+- [Search Page Filters](memory/search-page-filters.md) - Filtros de paginação na busca
+- [Telegram Publishing Fix](memory/telegram-publishing-fix.md) - Correção de falha na publicação do Telegram

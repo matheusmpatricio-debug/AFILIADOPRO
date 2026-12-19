@@ -1,36 +1,102 @@
-# Python
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
-env/
-venv/
-.venv/
-pip-log.txt
-pip-delete-this-directory.txt
+# ==================== AfiliadoPro Desktop - .gitignore ====================
+# Projeto: C# + .NET 10 + Avalonia UI
+# Baseado em: https://github.com/matheusmpatricio-debug/AFILIADOPRO.git
 
-# Database
+# ==================== .NET ====================
+# Build output
+bin/
+obj/
+*/bin/
+*/obj/
+*.user
+*.vspscc
+*.vssscc
+.vs/
+*.pdb
+*.cache
+*.dlc
+*.exe
+*.exe.config
+*.app
+*.appbundle
+*.msi
+*.appxupload
+*.appxbundle
+*.msixbundle
+*.wix
+
+# NuGet
+packages/
+*.nupkg
+*.nugetLock
+.nuget/
+
+# Rider
+.idea/
+*.sln.iml
+
+# ==================== Build Artifacts ====================
+# Published output
+publish/
+release/
+**/publish/
+
+# Velopack (instalador e atualizações)
+Velopack/
+*.install
+
+# ==================== Data Files ====================
+# Pasta de dados do usuário (gerenciada pelo app, não versionada)
+# NOTA: Este é um diretório específico em cada usuário, não na pasta do projeto
+# Exemplo de caminho: %LOCALAPPDATA%\AfiliadoPro\
 database/*.db
-database/*.sqlite
-!database/.gitkeep
+database/*.db-journal
+database/*.db-wal
 
-# Environment
+# Backups automáticos
+backups/
+recovery/
+
+# Logs do aplicativo
+logs/
+*.log
+
+# ==================== Configuration ====================
+# Arquivos de configuração sensíveis (não versionar)
 .env
 .env.local
-*.pyc
+*.secrets.json
+secrets.json
 
-# IDE
+# Configuração do aplicativo (gerada pelo Velopack)
+VelopackSettings.json
+update.json
+
+# ==================== Media ====================
+# Mídia do usuário (gerenciada pelo app)
+media/
+templates/
+
+# ==================== Legacy Python ====================
+# Arquivos Python antigos (projeto web migrado para desktop)
+*.py
+!requirements.txt  # Mantido como referência
+
+# ==================== IDE ====================
 .idea/
 .vscode/
 *.swp
 *.swo
 *~
+*.code-workspace
 
-# Logs
-*.log
-logs/
-
-# OS
+# ==================== OS ====================
 .DS_Store
 Thumbs.db
+Desktop.ini
+
+# ==================== Git ====================
+# Evitar commit de arquivos grandes ou temporários
+*.tmp
+*.temp
+*.zip

@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.0" />
+    <PackageReference Include="YamlDotNet" Version="15.3.0" />
+    <PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" Version="2.1.12" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AfiliadoPro.Core\AfiliadoPro.Core.csproj" />
+    <ProjectReference Include="..\AfiliadoPro.Platform\AfiliadoPro.Platform.csproj" />
+    <!-- Exclude duplicate file -->
+    <Compile Remove="CredentialStoreFactory.cs" />
+  </ItemGroup>
+
+</Project>

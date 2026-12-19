@@ -29,43 +29,73 @@ public class App : Application
     public override void Initialize()
     {
         // Carregar XAML - usa AvaloniaXamlLoader que lê de recursos incorporados
+        LogMessage("[App.xaml.cs] Carregando XAML");
         AvaloniaXamlLoader.Load(this);
+        LogMessage("[App.xaml.cs] XAML carregado com sucesso");
     }
 
     public override void OnFrameworkInitializationCompleted()
     {
+        LogMessage("[App.xaml.cs] OnFrameworkInitializationCompleted iniciado");
+
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            // Determinar caminho dos dados
-            _dataPath = GetDataPath();
-
-            // Inicializar banco de dados
-            InitializeDatabase();
-
-            // Inicializar serviço de credenciais
-            _credentialService = new CredentialService(_dataPath);
-
-            // Carregar configurações
-            _settings = LoadSettings();
-
-            // Carregar settings com credenciais do Credential Store
-            _loadedSettings = _credentialService.LoadSettingsWithCredentials(_settings!);
-
-            // Criar HttpClient reutilizado
-            _httpClient = new HttpClient
+            try
             {
-                Timeout = TimeSpan.FromSeconds(30)
-            };
-            _httpClient.DefaultRequestHeaders.UserAgent.ParseAdd("AfiliadoPro/1.0");
+                // Determinar caminho dos dados
+                LogMessage("[App.xaml.cs] Determinando caminho dos dados...");
+                _dataPath = GetDataPath();
+                LogMessage($"[App.xaml.cs] DataPath: {_dataPath}");
 
-            // Criar janela principal com referências
-            desktop.MainWindow = new MainWindow(_dbManager!, _loadedSettings, _settings, _httpClient, _dataPath);
+                // Inicializar banco de dados
+                LogMessage("[App.xaml.cs] Inicializando banco de dados...");
+                InitializeDatabase();
+                LogMessage("[App.xaml.cs] Banco de dados inicializado");
 
-            // Inicializar serviço de atualizações (em segundo plano)
-            InitializeUpdateService();
+                // Inicializar serviço de credenciais
+                LogMessage("[App.xaml.cs] Inicializando serviço de credenciais...");
+                _credentialService = new CredentialService(_dataPath);
+                LogMessage("[App.xaml.cs] Serviço de credenciais inicializado");
 
-            // Iniciar verificação de atualização após a janela estar carregada
-            _ = RunBackgroundUpdateCheckAsync();
+                // Carregar configurações
+                LogMessage("[App.xaml.cs] Carregando configurações...");
+                _settings = LoadSettings();
+                LogMessage("[App.xaml.cs] Configurações carregadas");
+
+                // Carregar settings com credenciais do Credential Store
+                LogMessage("[App.xaml.cs] Carregando settings com credenciais...");
+                _loadedSettings = _credentialService.LoadSettingsWithCredentials(_settings!);
+                LogMessage("[App.xaml.cs] Settings com credenciais carregados");
+
+                // Criar HttpClient reutilizado
+                LogMessage("[App.xaml.cs] Criando HttpClient...");
+                _httpClient = new HttpClient
+                {
+                    Timeout = TimeSpan.FromSeconds(30)
+                };
+                _httpClient.DefaultRequestHeaders.UserAgent.ParseAdd("AfiliadoPro/1.0");
+                LogMessage("[App.xaml.cs] HttpClient criado");
+
+                // Criar janela principal com referências
+                LogMessage("[App.xaml.cs] Criando janela principal...");
+                desktop.MainWindow = new MainWindow(_dbManager!, _loadedSettings, _settings, _httpClient, _dataPath);
+                LogMessage("[App.xaml.cs] Janela principal criada");
+
+                // Inicializar serviço de atualizações (em segundo plano)
+                LogMessage("[App.xaml.cs] Inicializando serviço de atualizações...");
+                InitializeUpdateService();
+
+                // Iniciar verificação de atualização após a janela estar carregada
+                LogMessage("[App.xaml.cs] Iniciando verificação de atualização em background...");
+                _ = RunBackgroundUpdateCheckAsync();
+            }
+            catch (Exception ex)
+            {
+                LogMessage($"[App.xaml.cs] ERRO CRÍTICO: {ex}");
+                throw;
+            }
+
+            LogMessage("[App.xaml.cs] OnFrameworkInitializationCompleted concluído");
         }
 
         base.OnFrameworkInitializationCompleted();
@@ -233,5 +263,19 @@ public class App : Application
         var settingsPath = Path.Combine(_dataPath, "config", "settings.json");
         var json = JsonSerializer.Serialize(settings, new JsonSerializerOptions { WriteIndented = true });
         File.WriteAllText(settingsPath, json);
+    }
+
+    private void LogMessage(string message)
+    {
+        try
+        {
+            Console.WriteLine($"[App.xaml.cs] {message}");
+            var logPath = Path.Combine(_dataPath, "logs", "app.log");
+            File.AppendAllText(logPath, $"[{DateTime.Now:HH:mm:ss}] {message}{Environment.NewLine}");
+        }
+        catch
+        {
+            // Ignorar erros de log
+        }
     }
 }

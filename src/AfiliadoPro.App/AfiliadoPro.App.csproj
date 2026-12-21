@@ -31,9 +31,7 @@
 
   <ItemGroup>
     <AvaloniaResource Include="App.xaml" />
-    <AvaloniaResource Include="Assets\**\*">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </AvaloniaResource>
+    <!-- Assets folder removed - not needed for this project -->
   </ItemGroup>
 
   

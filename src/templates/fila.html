@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="fila-card">
+    <h2><i class="fas fa-clock"></i> Fila de Aprovação</h2>
+    <p>
+        Por padrão, nada publica sem sua aprovação.
+        Aprovar uma publicação permite que ela seja publicada no canal.
+    </p>
+</div>
+
+<h3>Aguardando Aprovação (pendentes)</h3>
+{% if pendentes %}
+    <table class="fila-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Produto</th>
+                <th>Canal</th>
+                <th>Preço</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in pendentes %}
+            <tr>
+                <td>{{ p.id }}</td>
+                <td>{{ p.title }}</td>
+                <td>{{ p.channel }}</td>
+                <td>R$ {{ (p.current_price or 0) | round(2) }}</td>
+                <td>
+                    <button class="btn btn-success" onclick="aprovar({{ p.id }})">Aprovar</button>
+                    <button class="btn btn-danger" onclick="rejeitar({{ p.id }})">Rejeitar</button>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p>Nenhuma publicação aguardando aprovação.</p>
+{% endif %}
+
+<h3>Aprovadas (prontas para publicação)</h3>
+{% if aprovadas %}
+    <table class="fila-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Produto</th>
+                <th>Canal</th>
+                <th>Preço</th>
+                <th>Ação</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in aprovadas %}
+            <tr>
+                <td>{{ p.id }}</td>
+                <td>{{ p.title }}</td>
+                <td>{{ p.channel }}</td>
+                <td>R$ {{ (p.current_price or 0) | round(2) }}</td>
+                <td>
+                    <button class="btn btn-primary" onclick="processar({{ p.id }}, {{ loop.index0 }})">Publicar (processar)</button>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p>Nenhuma publicação aprovada pendente.</p>
+{% endif %}
+
+<script>
+async function aprovar(id) {
+    const r = await fetch('/api/aprovar/' + id, { method: 'POST' });
+    const d = await r.json();
+    if (d.success) {
+        location.reload();
+    } else {
+        alert('Erro: ' + (d.erro || 'falha'));
+    }
+}
+
+async function rejeitar(id) {
+    const r = await fetch('/api/rejeitar/' + id, { method: 'POST' });
+    const d = await r.json();
+    if (d.success) {
+        location.reload();
+    } else {
+        alert('Erro: ' + (d.erro || 'falha'));
+    }
+}
+
+async function processar(id, idx) {
+    const r = await fetch('/api/processar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ dry_run: false })
+    });
+    const d = await r.json();
+    if (d.success) {
+        alert('Processamento disparado (verifique os resultados).');
+        location.reload();
+    } else {
+        alert('Erro: ' + (d.erro || 'falha'));
+    }
+}
+</script>
+{% endblock %}

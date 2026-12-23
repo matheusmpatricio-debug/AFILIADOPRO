@@ -1,0 +1,289 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="config-tabs">
+    <div class="tab-nav">
+        <button class="tab-btn active" data-tab="instagram">Instagram</button>
+        <button class="tab-btn" data-tab="telegram">Telegram</button>
+        <button class="tab-btn" data-tab="cloudinary">Cloudinary</button>
+        <button class="tab-btn" data-tab="affiliates">APIs Afiliado</button>
+        <button class="tab-btn" data-tab="schedule">Agenda</button>
+        <button class="tab-btn" data-tab="rules">Regras</button>
+    </div>
+
+    <div class="tab-content">
+        <!-- Aba Instagram -->
+        <div id="tab-instagram" class="tab-pane active">
+            <div class="card">
+                <h3>Instagram</h3>
+                <p class="small-text"><small>Aqui você cola a chave da conta profissional. O programa salva em CONFIG/.</small></p>
+                <form class="api-form" data-target="instagram" data-kind="password">
+                    <div class="form-group">
+                        <label>Access Token</label>
+                        <input type="password" name="access_token" value="{{ config.instagram.access_token or '' }}" placeholder="*****">
+                        <small><a href="https://developers.facebook.com/docs/instagram-basic-display" target="_blank">Link para criar a chave</a></small>
+                    </div>
+                    <div class="form-group">
+                        <label>User ID</label>
+                        <input type="text" name="user_id" value="{{ config.instagram.user_id or '' }}" placeholder="USER_ID">
+                    </div>
+                    <button type="submit" class="btn btn-success">Salvar</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Aba Telegram -->
+        <div id="tab-telegram" class="tab-pane">
+            <div class="card">
+                <h3>Telegram</h3>
+                <p class="small-text"><small>Crie o bot pelo @BotFather; o bot precisa ser admin do canal.</small></p>
+                <form class="api-form" data-target="telegram" data-kind="password">
+                    <div class="form-group">
+                        <label>Bot Token</label>
+                        <input type="password" name="bot_token" value="{{ config.telegram.bot_token or '' }}" placeholder="*****">
+                    </div>
+                    <div class="form-group">
+                        <label>Channel ID</label>
+                        <input type="text" name="channel_id" value="{{ config.telegram.channel_id or '' }}" placeholder="CHANNEL_ID">
+                    </div>
+                    <button type="submit" class="btn btn-success">Salvar</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Aba Cloudinary -->
+        <div id="tab-cloudinary" class="tab-pane">
+            <div class="card">
+                <h3>Cloudinary</h3>
+                <p class="small-text"><small>Usado para URL pública temporária de mídia (para Instagram).</small></p>
+                <form class="api-form" data-target="cloudinary" data-kind="text">
+                    <div class="form-group">
+                        <label>Cloud Name</label>
+                        <input type="text" name="cloud_name" value="{{ config.cloudinary.cloud_name or '' }}" placeholder="CLOUD_NAME">
+                    </div>
+                    <div class="form-group">
+                        <label>API Key</label>
+                        <input type="text" name="api_key" value="{{ config.cloudinary.api_key or '' }}" placeholder="API_KEY">
+                    </div>
+                    <div class="form-group">
+                        <label>API Secret</label>
+                        <input type="password" name="api_secret" value="{{ config.cloudinary.api_secret or '' }}" placeholder="*****">
+                    </div>
+                    <button type="submit" class="btn btn-success">Salvar</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Aba APIs Afiliado -->
+        <div id="tab-affiliates" class="tab-pane">
+            <div class="card">
+                <h3>Shopee Affiliate</h3>
+                <p class="small-text"><small>API oficial de afiliados do Shopee. Precisa solicitar acesso no portal.</small></p>
+                <form class="api-form" data-target="shopee" data-kind="password">
+                    <div class="form-group">
+                        <label>Partner ID</label>
+                        <input type="text" name="partner_id" value="{{ config.shopee.partner_id or '' }}" placeholder="PARTNER_ID">
+                    </div>
+                    <div class="form-group">
+                        <label>Client Key</label>
+                        <input type="password" name="client_key" value="{{ config.shopee.client_key or '' }}" placeholder="CLIENT_KEY">
+                    </div>
+                    <div class="form-group">
+                        <label>Client Secret</label>
+                        <input type="password" name="client_secret" value="{{ config.shopee.client_secret or '' }}" placeholder="*****">
+                    </div>
+                    <div class="form-group">
+                        <label>Shop ID</label>
+                        <input type="text" name="shop_id" value="{{ config.shopee.shop_id or '' }}" placeholder="SHOP_ID">
+                    </div>
+                    <button type="submit" class="btn btn-success">Salvar</button>
+                </form>
+                <p class="small-text"><small><a href="https://partner.shopeemobile.com" target="_blank">Portal Shopee Affiliate</a></small></p>
+            </div>
+
+            <div class="card">
+                <h3>Lomadee Affiliate</h3>
+                <p class="small-text"><small>API de afiliados Lomadee (Magalu, KaBuM!, Americanas).</small></p>
+                <form class="api-form" data-target="lomadee" data-kind="password">
+                    <div class="form-group">
+                        <label>Affiliate ID</label>
+                        <input type="text" name="affiliate_id" value="{{ config.lomadee.affiliate_id or '' }}" placeholder="AFFILIATE_ID">
+                    </div>
+                    <div class="form-group">
+                        <label>Secret Key</label>
+                        <input type="password" name="secret_key" value="{{ config.lomadee.secret_key or '' }}" placeholder="*****">
+                    </div>
+                    <button type="submit" class="btn btn-success">Salvar</button>
+                </form>
+                <p class="small-text"><small><a href="https://www.lomadee.com.br/afiliados" target="_blank">Portal Lomadee Affiliate</a></small></p>
+            </div>
+
+            <div class="card">
+                <h3>Awin Publisher</h3>
+                <p class="small-text"><small>API de afiliados Awin. Alguns anunciantes exigem CNPJ.</small></p>
+                <form class="api-form" data-target="awin" data-kind="password">
+                    <div class="form-group">
+                        <label>Customer ID</label>
+                        <input type="text" name="customer_id" value="{{ config.awin.customer_id or '' }}" placeholder="CUSTOMER_ID">
+                    </div>
+                    <div class="form-group">
+                        <label>API Key</label>
+                        <input type="password" name="api_key" value="{{ config.awin.api_key or '' }}" placeholder="API_KEY">
+                    </div>
+                    <div class="form-group">
+                        <label>Secret Key</label>
+                        <input type="password" name="secret_key" value="{{ config.awin.secret_key or '' }}" placeholder="*****">
+                    </div>
+                    <button type="submit" class="btn btn-success">Salvar</button>
+                </form>
+                <p class="small-text"><small><a href="https://www.awin.com/pt-br/publishers" target="_blank">Portal Awin Publisher</a></small></p>
+            </div>
+        </div>
+
+        <!-- Aba Agenda -->
+        <div id="tab-schedule" class="tab-pane">
+            <div class="card">
+                <h3>Ritmo por Canal</h3>
+                <form class="rules-form">
+                    <div class="form-group">
+                        <label>Horários do feed</label>
+                        <input type="text" name="feed_hours" value="{{ ' '.join(config.schedule.feed_hours) }}" placeholder="09:00 12:00 15:00 18:00">
+                    </div>
+                    <div class="form-group">
+                        <label>Horários do Stories</label>
+                        <input type="text" name="stories_hours" value="{{ ' '.join(config.schedule.stories_hours) }}" placeholder="09:00 12:00 15:00">
+                    </div>
+                    <div class="form-group">
+                        <label>Horários do Reels</label>
+                        <input type="text" name="reels_hours" value="{{ ' '.join(config.schedule.reels_hours) }}" placeholder="10:00 14:00 18:00">
+                    </div>
+                    <div class="form-group">
+                        <label>Intervalo Telegram (segundos)</label>
+                        <input type="number" name="telegram_interval" value="{{ config.schedule.telegram_interval }}" min="30" max="600">
+                    </div>
+                    <button type="submit" class="btn btn-success">Salvar</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Aba Regras -->
+        <div id="tab-rules" class="tab-pane">
+            <div class="card">
+                <h3>Regras de Produto</h3>
+                <form class="rules-form">
+                    <div class="form-group">
+                        <label>Nicho/Keyword</label>
+                        <input type="text" name="niche_keyword" value="{{ config.product_rules.niche_keyword or '' }}" placeholder="Ex: moda, tecnologia">
+                    </div>
+                    <div class="form-group">
+                        <label>Min. Desconto (%)</label>
+                        <input type="number" name="min_discount_percent" value="{{ config.product_rules.min_discount_percent }}" min="0" max="100">
+                    </div>
+                    <div class="form-group">
+                        <label>Considerar avaliação do vendedor</label>
+                        <input type="checkbox" name="consider_seller_rating" {% if config.product_rules.consider_seller_rating %}checked{% endif %}>
+                    </div>
+                    <div class="form-group">
+                        <label>Auto. Mode</label>
+                        <input type="checkbox" name="automatic_mode" {% if config.product_rules.automatic_mode %}checked{% endif %}>
+                        <small class="small-text">Modo automático considera nota e confiabilidade do vendedor</small>
+                    </div>
+                    <div class="form-group">
+                        <label>Quotas por faixa de preço:
+                            <small class="small-text"> Máximo de produtos por faixa de valor por dia. Edite as faixas conforme necessário.</small>
+                        </label>
+                        <div class="quota-table">
+                            <div class="quota-header">
+                                <span>Faixa de Preço</span>
+                                <span>Máx Items/Dia</span>
+                            </div>
+                            <div class="quota-row">
+                                <input type="text" value="0 - 100" style="width:100px;" placeholder="Início - Fim">
+                                <input type="number" value="{{ config.product_rules.price_quota_items_under_100 }}" min="0" max="50" style="width:70px;">
+                            </div>
+                            <div class="quota-row">
+                                <input type="text" value="101 - 5000" style="width:100px;" placeholder="Início - Fim">
+                                <input type="number" value="{{ config.product_rules.price_quota_items_100_to_5000 }}" min="0" max="50" style="width:70px;">
+                            </div>
+                            <div class="quota-row">
+                                <input type="text" value="5001 - " style="width:100px;" placeholder="Início - Fim">
+                                <input type="number" value="{{ config.product_rules.price_quota_items_over_5000 }}" min="0" max="50" style="width:70px;">
+                            </div>
+                        </div>
+                        <small class="small-text">⚙️ Cotas configuráveis: Edite os valores ou adicione novas faixas</small>
+                    </div>
+                    <div class="form-group">
+                        <label>Cooldown por Canal (dias):
+                            <small class="small-text"> Período entre posts do MESMO PRODUTO no MESMO CANAL</small>
+                        </label>
+                        <div class="cooldown-grid">
+                            <div class="cooldown-item">
+                                <span>Feed/Reels</span>
+                                <input type="number" name="cooldown_feed_days" value="{{ config.product_rules.cooldown_feed_days }}" min="1" max="365" style="width:80px;">
+                                <span>dias</span>
+                            </div>
+                            <div class="cooldown-item">
+                                <span>Stories</span>
+                                <input type="number" name="cooldown_stories_days" value="{{ config.product_rules.cooldown_stories_days }}" min="1" max="365" style="width:80px;">
+                                <span>dias</span>
+                            </div>
+                            <div class="cooldown-item">
+                                <span>Telegram</span>
+                                <input type="number" name="cooldown_telegram_days" value="{{ config.product_rules.cooldown_telegram_days }}" min="1" max="365" style="width:80px;">
+                                <span>dias</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Repostar antigo? Se preço atual for:
+                            <input type="number" name="repost_discount_threshold_percent" value="{{ config.product_rules.repost_discount_threshold_percent }}" min="0" max="100" style="width:70px;">
+                            <span>% abaixo do último, aceita repostar (exceção ao cooldown)</span>
+                        </label>
+                        <small class="small-text">Ex: Se último post foi R$ 200, reposta se preço atual for <= R$ 140</small>
+                    </div>
+                    <button type="submit" class="btn btn-success">Salvar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Abas
+    const tabButtons = document.querySelectorAll('.tab-btn');
+    const tabPanes = document.querySelectorAll('.tab-pane');
+
+    tabButtons.forEach(btn => {
+        btn.addEventListener('click', function() {
+            tabButtons.forEach(b => b.classList.remove('active'));
+            tabPanes.forEach(p => p.classList.remove('active'));
+            this.classList.add('active');
+            const tabId = 'tab-' + this.dataset.tab;
+            document.getElementById(tabId).classList.add('active');
+        });
+    });
+
+    // Adicionar quota de preço
+    const addQuotaBtn = document.getElementById('add-quota-btn');
+    const quotaContainer = document.getElementById('quota-container');
+
+    if (addQuotaBtn && quotaContainer) {
+        addQuotaBtn.addEventListener('click', function() {
+            const row = document.createElement('div');
+            row.className = 'quota-row';
+            row.innerHTML = '<input type="text" placeholder="Início - Fim" style="width:100px;">' +
+                           '<input type="number" min="0" max="50" style="width:70px;">';
+            quotaContainer.appendChild(row);
+        });
+    }
+
+    // Auto-expandir textarea para notificações
+    const notifTextarea = document.querySelector('#notificacao-texto');
+    if (notifTextarea) {
+        notifTextarea.style.height = 'auto';
+        notifTextarea.style.minHeight = '100px';
+    }
+});
+</script>
+{% endblock %}

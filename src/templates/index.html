@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="stats-grid">
+    <div class="stat-card">
+        <h3>{{ stats.total_produtos }}</h3>
+        <p>Produtos cadastrados</p>
+    </div>
+    <div class="stat-card">
+        <h3>{{ stats.pendentes }}</h3>
+        <p>Publicações pendentes</p>
+    </div>
+    <div class="stat-card">
+        <h3>{{ stats.publicadas }}</h3>
+        <p>Publicações realizadas</p>
+    </div>
+</div>
+
+<div class="welcome-box">
+    <h2>Bem-vindo ao AfiliadoPro</h2>
+    <p>Sua automação local de afiliados está funcionando.</p>
+    <p>Vá em <strong>Configurações</strong> para cadastrar suas chaves de API.</p>
+</div>
+
+<div class="card">
+    <h3>Últimas Notificações</h3>
+    {% if notificacoes %}
+        <ul class="notif-list">
+        {% for n in notificacoes %}
+            <li class="notif-item {{ n.type }}">{{ n.title }} — {{ n.message }}</li>
+        {% endfor %}
+        </ul>
+    {% else %}
+        <p>Nenhuma notificação nova</p>
+    {% endif %}
+</div>
+{% endblock %}

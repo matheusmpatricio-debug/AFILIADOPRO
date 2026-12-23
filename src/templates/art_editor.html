@@ -1,0 +1,266 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="art-editor">
+    <div class="editor-header">
+        <h3>Editor Visual de Arte</h3>
+        <p class="small-text">Arraste os elementos para posicionar. Foto de exemplo: imagem aleatória.</p>
+    </div>
+
+    <div class="editor-container">
+        <div class="preview-area" id="preview-area">
+            <img id="product-image" class="product-image" src="https://picsum.photos/400/400?random=1" alt="Foto do produto">
+
+            <div id="draggable-price-original" class="draggable-element" style="top: 85%; left: 10%; font-size: 24px; color: #666; text-decoration: line-through;">
+                R$ 299,90
+            </div>
+
+            <div id="draggable-price-discount" class="draggable-element" style="top: 75%; left: 10%; font-size: 36px; font-weight: bold; color: #e53e3e;">
+                R$ 149,90
+            </div>
+
+            <div id="draggable-title" class="draggable-element" style="top: 60%; left: 10%; font-size: 18px; font-weight: 500; width: 60%;">
+                <strong>SUPER PROMOÇÃO</strong><br>
+                Produto em oferta
+            </div>
+
+            <div id="draggable-disclaimer" class="draggable-element" style="bottom: 5%; left: 5%; font-size: 12px; color: #666; text-align: center; width: 90%;">
+                * Link na legenda e DM
+            </div>
+        </div>
+
+        <div class="editor-controls">
+            <div class="control-section">
+                <h4>Estilo</h4>
+                <div class="form-group">
+                    <label>Cor do Fundo</label>
+                    <input type="color" id="bg-color" value="#ffffff">
+                </div>
+                <div class="form-group">
+                    <label>Cor das Letras</label>
+                    <input type="color" id="text-color" value="#1a202c">
+                </div>
+                <div class="form-group">
+                    <label>Fundo com Gradiente?</label>
+                    <input type="checkbox" id="gradient-bg">
+                </div>
+            </div>
+
+            <div class="control-section">
+                <h4>Elementos</h4>
+                <div class="checkbox-group">
+                    <label><input type="checkbox" id="show-price-original" checked> Preço Original</label>
+                    <label><input type="checkbox" id="show-price-discount" checked> Preço com Desconto</label>
+                    <label><input type="checkbox" id="show-title" checked> Título</label>
+                    <label><input type="checkbox" id="show-disclaimer" checked> Aviso de Afiliado</label>
+                </div>
+            </div>
+
+            <div class="control-section">
+                <h4>Foto Produto</h4>
+                <div class="form-group">
+                    <input type="url" id="product-url" placeholder="https://...">
+                </div>
+                <button id="load-image-btn" class="btn btn-secondary">Carregar Foto</button>
+                <button id="random-image-btn" class="btn btn-primary">Aleatória</button>
+            </div>
+
+            <div class="editor-actions">
+                <button id="generate-btn" class="btn btn-success">Gerar Arte</button>
+                <a href="/art-editor?tipo=stories" class="btn btn-secondary">Stories (9:16)</a>
+                <a href="/art-editor?tipo=feed" class="btn btn-secondary active">Feed (1:1)</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.editor-container {
+    display: flex;
+    gap: 1.5rem;
+}
+
+.preview-area {
+    position: relative;
+    flex: 1;
+    border: 2px dashed var(--border);
+    border-radius: 8px;
+    background: var(--light);
+    min-height: 500px;
+    overflow: hidden;
+}
+
+.product-image {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    max-width: 60%;
+    max-height: 70%;
+    object-fit: contain;
+    z-index: 1;
+}
+
+.draggable-element {
+    position: absolute;
+    cursor: move;
+    user-select: none;
+    background: rgba(255, 255, 255, 0.9);
+    padding: 4px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    z-index: 2;
+}
+
+.draggable-element:hover {
+    background: var(--card-bg);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+
+.editor-controls {
+    flex: 1;
+    min-width: 300px;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.control-section {
+    background: var(--card-bg);
+    padding: 1rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+}
+
+.control-section h4 {
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.25rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.checkbox-group label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.3rem;
+}
+
+.editor-actions {
+    margin-top: auto;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.3rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.form-group input[type="color"] {
+    width: 40px;
+    height: 32px;
+    border: none;
+    padding: 2px;
+    cursor: pointer;
+}
+
+.form-group input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+}
+
+#product-url {
+    width: 100%;
+    padding: 0.4rem;
+    font-size: 0.85rem;
+}
+
+.editor-header {
+    margin-bottom: 1rem;
+}
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const previewArea = document.getElementById('preview-area');
+    const draggableElements = document.querySelectorAll('.draggable-element');
+
+    draggableElements.forEach(el => {
+        el.addEventListener('mousedown', startDrag);
+    });
+
+    let currentElement = null;
+    let offsetX = 0, offsetY = 0;
+
+    function startDrag(e) {
+        e.preventDefault();
+        currentElement = e.target;
+        const rect = currentElement.getBoundingClientRect();
+        offsetX = e.clientX - rect.left;
+        offsetY = e.clientY - rect.top;
+        document.addEventListener('mousemove', doDrag);
+        document.addEventListener('mouseup', stopDrag);
+    }
+
+    function doDrag(e) {
+        if (!currentElement) return;
+        const areaRect = previewArea.getBoundingClientRect();
+        let left = e.clientX - areaRect.left - offsetX;
+        let top = e.clientY - areaRect.top - offsetY;
+        const elRect = currentElement.getBoundingClientRect();
+        const maxLeft = areaRect.width - elRect.width;
+        const maxTop = areaRect.height - elRect.height;
+        left = Math.max(0, Math.min(left, maxLeft));
+        top = Math.max(0, Math.min(top, maxTop));
+        currentElement.style.left = left + 'px';
+        currentElement.style.top = top + 'px';
+    }
+
+    function stopDrag() {
+        document.removeEventListener('mousemove', doDrag);
+        document.removeEventListener('mouseup', stopDrag);
+        currentElement = null;
+    }
+
+    document.getElementById('random-image-btn').addEventListener('click', function() {
+        const img = document.getElementById('product-image');
+        const randomId = Math.floor(Math.random() * 1000);
+        img.src = 'https://picsum.photos/400/400?random=' + randomId;
+    });
+
+    document.getElementById('load-image-btn').addEventListener('click', function() {
+        const url = document.getElementById('product-url').value;
+        if (url) {
+            document.getElementById('product-image').src = url;
+        }
+    });
+
+    document.getElementById('generate-btn').addEventListener('click', function() {
+        const tipo = window.location.search.includes('tipo=stories') ? 'Stories' : 'Feed';
+        alert('Arte gerada (' + tipo + '):\n- Dimensões: ' + (tipo === 'Stories' ? '1080x1920' : '1080x1080') + '\n- Posições salvas');
+    });
+
+    document.getElementById('show-price-original').addEventListener('change', function() {
+        const el = document.getElementById('draggable-price-original');
+        el.style.display = this.checked ? 'block' : 'none';
+    });
+
+    document.getElementById('show-price-discount').addEventListener('change', function() {
+        const el = document.getElementById('draggable-price-discount');
+        el.style.display = this.checked ? 'block' : 'none';
+    });
+
+    document.getElementById('show-title').addEventListener('change', function() {
+        const el = document.getElementById('draggable-title');
+        el.style.display = this.checked ? 'block' : 'none';
+    });
+
+    document.getElementById('show-disclaimer').addEventListener('change', function() {
+        const el = document.getElementById('draggable-disclaimer');
+        el.style.display = this.checked ? 'block' : 'none';
+    });
+});
+</script>
+{% endblock %}

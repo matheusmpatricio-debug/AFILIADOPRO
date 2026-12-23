@@ -1,0 +1,15 @@
+# Dependências mínimas e estáveis (conforme CLAUDE.md)
+# Tudo instalável pelo launcher.
+
+# Banco de dados - já incluso em Python (sqlite3)
+
+# Flask - interface web local (Etapa 2)
+Flask>=3.0.0
+
+# Pillow - geração de arte visual (Etapa 4)
+Pillow>=10.0.0
+
+# Bibliotecas padrão (já incluídas):
+# - json, logging, signal, threading, time, datetime
+# - urllib.request, urllib.error
+# - hashlib, os, sys, pathlib

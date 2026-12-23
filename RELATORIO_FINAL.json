@@ -1,0 +1,46 @@
+{
+  "gerado_em": "2026-12-22T23:52:46.835794",
+  "publicacoes": [
+    {
+      "id": 1,
+      "produto": "Produto de Teste",
+      "loja": "Loja Teste",
+      "canal": "feed",
+      "status": "pendente",
+      "external_id": null,
+      "preco": null,
+      "publicado_em": null
+    },
+    {
+      "id": 2,
+      "produto": "Produto de Teste",
+      "loja": "Loja Teste",
+      "canal": "feed",
+      "status": "pendente",
+      "external_id": null,
+      "preco": null,
+      "publicado_em": null
+    }
+  ],
+  "engajamento": {
+    "media_comentarios_por_post": 0,
+    "total_comentarios": 0,
+    "total_posts_com_comentarios": 0,
+    "top_produtos": [
+      {
+        "titulo": "Produto de Teste",
+        "num_comentarios": 0
+      },
+      {
+        "titulo": "Produto de Teste",
+        "num_comentarios": 0
+      }
+    ]
+  },
+  "filas": {
+    "tamanho": 0,
+    "verificacoes_por_dia": 0,
+    "tempo_estimado_em_dias": 0,
+    "media_idade_dias": 0
+  }
+}

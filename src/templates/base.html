@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}AfiliadoPro{% endblock %}</title>
+    <link href="/static/css/main.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>AfiliadoPro</h1>
+            <nav>
+                <a href="/" class="btn btn-secondary">Dashboard</a>
+                <a href="/config" class="btn btn-secondary">Configurações</a>
+                <a href="/art-editor" class="btn btn-primary">Editor de Arte</a>
+                <button class="btn btn-secondary" id="sininho" title="Notificações">
+                    🔔 <span id="sininho-count">0</span>
+                </button>
+            </nav>
+        </header>
+        <main>
+            {% block content %}{% endblock %}
+        </main>
+        <footer>
+            <p>AfiliadoPro Desktop — local, seguro, sem login</p>
+        </footer>
+    </div>
+    <script src="/static/js/main.js"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

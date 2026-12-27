@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Textos e Legendas{% endblock %}
+{% block page-title %}Textos e Legendas{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>Textos e Legendas</h2>
+    <p class="page-description">Configure as legendas personalizadas para cada canal.</p>
+</div>
+
+<div class="card">
+    <h3>Legendas por canal</h3>
+
+    {% set texts = cfg.settings.texts if cfg.settings.texts else null %}
+
+    <div class="form-section">
+        <div class="form-group">
+            <label for="instagram-feed">Instagram Feed</label>
+            <textarea id="instagram-feed" name="instagram_feed" rows="4" placeholder="Legenda para posts do feed...">{{ texts.instagram_feed if texts else '' }}</textarea>
+            <small class="hint">Legenda padrão para posts do Instagram Feed.</small>
+        </div>
+
+        <div class="form-group">
+            <label for="instagram-stories">Instagram Stories</label>
+            <textarea id="instagram-stories" name="instagram_stories" rows="2" placeholder="Legenda curta para Stories...">{{ texts.instagram_stories if texts else '' }}</textarea>
+            <small class="hint">Legenda curta para Stories.</small>
+        </div>
+
+        <div class="form-group">
+            <label for="telegram">Telegram</label>
+            <textarea id="telegram" name="telegram" rows="4" placeholder="Legenda para posts do Telegram...">{{ texts.telegram if texts else '' }}</textarea>
+            <small class="hint">Legenda para posts no canal do Telegram.</small>
+        </div>
+    </div>
+
+    <div class="form-actions">
+        <button class="btn btn-primary">Salvar Textos</button>
+    </div>
+</div>
+
+<div class="card mt-4">
+    <h3>Modelos de legenda</h3>
+    <p class="text-muted">Use estas variáveis nas suas legendas:</p>
+
+    <div class="variables-grid">
+        <div class="variable-item">
+            <code class="variable-name">{{title}}</code>
+            <span>Nome do produto</span>
+        </div>
+        <div class="variable-item">
+            <code class="variable-name">{{store}}</code>
+            <span>Nome da loja</span>
+        </div>
+        <div class="variable-item">
+            <code class="variable-name">{{price}}</code>
+            <span>Preço atual</span>
+        </div>
+        <div class="variable-item">
+            <code class="variable-name">{{original_price}}</code>
+            <span>Preço original</span>
+        </div>
+        <div class="variable-item">
+            <code class="variable-name">{{discount}}</code>
+            <span>Percentual de desconto</span>
+        </div>
+        <div class="variable-item">
+            <code class="variable-name">{{url}}</code>
+            <span>Link de afiliado</span>
+        </div>
+    </div>
+</div>
+
+<div class="card mt-4">
+    <h3>Exemplo de legenda</h3>
+
+    <div class="example-preview">
+        <h4>💰 Camiseta Cool</h4>
+        <p>Preço: R$ 79,90 (20% off de R$ 99,90)</p>
+        <p>Loja: Shopee</p>
+        <p>Compre pelo link na bio ou pelo botão abaixo 👇</p>
+        <p><em>(Contém link de afiliado)</em></p>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Scripts para edição de textos
+});
+</script>
+{% endblock %}

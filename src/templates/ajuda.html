@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Ajuda - {{ tipo }}{% endblock %}
+{% block page-title %}Ajuda - {{ tipo }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>Ajuda</h2>
+    <div class="breadcrumb">
+        <a href="/ajuda/como-funciona">Como funciona</a>
+        <a href="/ajuda/tutoriais">Tutoriais</a>
+        <a href="/ajuda/sobre">Sobre</a>
+    </div>
+</div>
+
+<div class="card">
+    {% if tipo == "como-funciona" %}
+    <h3>Como funciona o AfiliadoPro</h3>
+
+    <div class="help-section">
+        <h4>1. Busca de produtos</h4>
+        <p>O sistema busca produtos em oferta nas APIs de afiliados configuradas (Shopee, Lomadee, Awin). Os produtos são filtrados pelas regras que você define.</p>
+
+        <h4>2. Geração de arte</h4>
+        <p>Uma arte visual é gerada automaticamente com o modelo que você configurou. Você pode editar o modelo no menu Cadastro → Modelo Visual.</p>
+
+        <h4>3. Publicação</h4>
+        <p>Publicações ficam em fila para aprovação. No modo automático, elas são publicadas conforme o cronograma. No modo manual, você aprova cada uma.</p>
+
+        <h4>4. Monitoramento</h4>
+        <p>Os comentários dos seus posts são monitorados. Quem comenta a palavra-chave recebe DM com o link de afiliado.</p>
+
+        <h4>5. Relatórios</h4>
+        <p>Acesse Relatórios → Publicações, Comentários, Filas ou Cliques para acompanhar o desempenho.</p>
+    </div>
+
+    {% elif tipo == "tutoriais" %}
+    <h3>Tutoriais</h3>
+
+    <div class="tutorials-list">
+        <div class="tutorial-item">
+            <h4>🔐 Como conectar as contas</h4>
+            <p>Aprenda a conectar Instagram, Telegram e Cloudinary para começar a usar.</p>
+            <a href="#" class="btn btn-secondary">Ver tutorial</a>
+        </div>
+
+        <div class="tutorial-item">
+            <h4>📊 Como configurar relatórios</h4>
+            <p>Entenda como interpretar os dados e otimizar suas publicações.</p>
+            <a href="#" class="btn btn-secondary">Ver tutorial</a>
+        </div>
+
+        <div class="tutorial-item">
+            <h4>🎨 Como personalizar o modelo visual</h4>
+            <p>Torne suas artes únicas com cores, posições e textos personalizados.</p>
+            <a href="#" class="btn btn-secondary">Ver tutorial</a>
+        </div>
+
+        <div class="tutorial-item">
+            <h4>⚙️ Como configurar regras de busca</h4>
+            <p>Defina filtros, preços mínimos e máximos para encontrar os melhores produtos.</p>
+            <a href="#" class="btn btn-secondary">Ver tutorial</a>
+        </div>
+    </div>
+
+    {% elif tipo == "sobre" %}
+    <h3>Sobre o AfiliadoPro</h3>
+
+    <div class="about-section">
+        <p><strong>AfiliadoPro Desktop</strong> é uma automação local para perfis de afiliado no Instagram e Telegram.</p>
+
+        <h4>Recursos</h4>
+        <ul>
+            <li>Busca automática de produtos em oferta</li>
+            <li>Geração de arte visual personalizável</li>
+            <li>Publicação automática ou com aprovação</li>
+            <li>Monitoramento de comentários e envio de DMs</li>
+            <li>Relatórios de engajamento e cliques</li>
+        </ul>
+
+        <h4>Plataformas suportadas</h4>
+        <ul>
+            <li>Shopee Affiliate API</li>
+            <li>Lomadee Affiliate API</li>
+            <li>Awin Publisher API</li>
+            <li>Instagram (API oficial Meta)</li>
+            <li>Telegram Bot API</li>
+        </ul>
+
+        <h4>Sobre</h4>
+        <p>Criado para ajudar afiliados a otimizar seu tempo e maximizar ganhos.</p>
+
+        <h4>Licença</h4>
+        <p>Gratuito para uso pessoal. Não distribuído comercialmente.</p>
+    </div>
+
+    {% else %}
+    <p>Selecione um tópico de ajuda acima.</p>
+    {% endif %}
+</div>
+
+<div class="card mt-4">
+    <h3>Contato</h3>
+    <p>Para dúvidas ou sugestões, entre em contato pelo Telegram ou abra uma Issue no GitHub.</p>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Scripts de navegação de ajuda
+});
+</script>
+{% endblock %}

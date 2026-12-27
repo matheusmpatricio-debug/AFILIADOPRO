@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+{% block title %}Cadastro Manual - Produto{% endblock %}
+{% block page-title %}Cadastro Manual de Produto{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>Adicionar produto manualmente</h2>
+    <p class="page-description">Cole o link de afiliado e o sistema irá extrair as informações automaticamente.</p>
+</div>
+
+<div class="card">
+    <form id="manual-form" class="product-form">
+        <div class="form-section">
+            <h3>Dados do produto</h3>
+
+            <div class="form-group">
+                <label for="url">Link de afiliado *</label>
+                <input type="url" id="url" name="url" placeholder="https://..." required>
+                <small class="hint">Cole aqui o link direto do produto</small>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="title">Título do produto</label>
+                    <input type="text" id="title" name="title">
+                </div>
+                <div class="form-group">
+                    <label for="store">Loja</label>
+                    <input type="text" id="store" name="store">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="current_price">Preço atual</label>
+                    <input type="number" id="current_price" name="current_price" step="0.01" placeholder="0.00">
+                </div>
+                <div class="form-group">
+                    <label for="original_price">Preço original</label>
+                    <input type="number" id="original_price" name="original_price" step="0.01" placeholder="0.00">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="image_url">URL da imagem</label>
+                <input type="url" id="image_url" name="image_url" placeholder="https://...">
+                <small class="hint">URL direta da imagem do produto</small>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Salvar Produto</button>
+            <a href="/produtos/todos" class="btn btn-secondary">Cancelar</a>
+        </div>
+    </form>
+</div>
+
+<div id="preview-section" class="preview-section" style="display: none;">
+    <h3>Prévia do produto</h3>
+    <div class="preview-card">
+        <div id="preview-image-container">
+            <img id="preview-image" src="" alt="Prévia">
+        </div>
+        <div class="preview-info">
+            <h4 id="preview-title"></h4>
+            <p id="preview-store"></p>
+            <p id="preview-price"></p>
+            <a id="preview-link" href="#" target="_blank">Ver produto →</a>
+        </div>
+    </div>
+</div>
+
+<div id="error-section" class="error-section" style="display: none;">
+    <div class="alert alert-warning">
+        <p><strong>Não foi possível extrair informações automaticamente.</strong></p>
+        <p>Preencha os campos manualmente ou verifique se o link está correto.</p>
+        <button id="edit-manually-btn" class="btn btn-primary">Preencher manualmente</button>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('manual-form');
+    const urlInput = document.getElementById('url');
+    const previewSection = document.getElementById('preview-section');
+    const errorSection = document.getElementById('error-section');
+
+    let extractedData = {};
+
+    // Detectar campo URL modificado para extrair dados automaticamente
+    let extractionTimeout;
+    urlInput?.addEventListener('input', function() {
+        clearTimeout(extractionTimeout);
+    });
+
+    form?.addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        const formData = new FormData(form);
+        const url = formData.get('url');
+
+        if (!url) {
+            alert('URL é obrigatória');
+            return;
+        }
+
+        // Mostrar status de processamento
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const originalText = submitBtn.textContent;
+        submitBtn.textContent = 'Processando...';
+        submitBtn.disabled = true;
+
+        try {
+            const response = await fetch('/api/cadastro/manual', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({url: url})
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                // Se extriu dados automaticamente, mostrar prévia
+                if (result.product_data) {
+                    extractedData = result.product_data;
+                    previewSection.style.display = 'block';
+                    errorSection.style.display = 'none';
+
+                    // Preencher prévia
+                    document.getElementById('preview-title').textContent = extractedData.title || '';
+                    document.getElementById('preview-store').textContent = extractedData.store || '';
+                    document.getElementById('preview-link').href = extractedData.url || url;
+
+                    if (extractedData.current_price) {
+                        const price = parseFloat(extractedData.current_price);
+                        const discount = extractedData.discount_percent ? parseFloat(extractedData.discount_percent) : 0;
+                        const original = extractedData.original_price ? parseFloat(extractedData.original_price) : price;
+
+                        if (original > price && discount > 0) {
+                            document.getElementById('preview-price').innerHTML =
+                                '<span class="price-current">R$ ' + price.toFixed(2) + '</span> ' +
+                                '<span class="price-original">de R$ ' + original.toFixed(2) + '</span>';
+                        } else {
+                            document.getElementById('preview-price').innerHTML =
+                                '<span class="price-only">R$ ' + price.toFixed(2) + '</span>';
+                        }
+                    }
+
+                    document.getElementById('preview-image').src = extractedData.image_url || '';
+                }
+
+                alert('Produto salvo com sucesso!');
+            } else {
+                errorSection.style.display = 'block';
+                previewSection.style.display = 'none';
+            }
+        } catch (error) {
+            console.error('Erro:', error);
+            alert('Erro ao processar: ' + error.message);
+        } finally {
+            submitBtn.textContent = originalText;
+            submitBtn.disabled = false;
+        }
+    });
+
+    // Botão de preenchimento manual
+    document.getElementById('edit-manually-btn')?.addEventListener('click', function() {
+        errorSection.style.display = 'none';
+        // Scroll para o formulário
+        form.scrollIntoView({behavior: 'smooth'});
+    });
+});
+</script>
+{% endblock %}

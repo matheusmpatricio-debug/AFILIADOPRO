@@ -1,0 +1,352 @@
+{% extends "base.html" %}
+{% block title %}Cadastro de Contas{% endblock %}
+{% block page-title %}Cadastro de Contas{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>Contas de Afiliado</h2>
+    <p class="page-description">Gerencie suas contas de redes sociais e APIs de afiliado.</p>
+    <div class="header-actions">
+        <button class="btn btn-primary" onclick="abrirModalConta()">➕ Adicionar Conta</button>
+    </div>
+</div>
+
+<div class="accounts-section">
+    <div class="card">
+        <h3>Instagram</h3>
+        {% if contas_instagram %}
+            {% for conta in contas_instagram %}
+            <div class="account-item">
+                <div class="account-info">
+                    <h4>{{ conta.nome }}</h4>
+                    <p class="account-type">Conta Profissional</p>
+                    <span class="badge badge-success">Ativa</span>
+                </div>
+                <div class="account-actions">
+                    <button class="btn btn-secondary btn-sm" data-action="edit" data-id="{{ conta.id }}" data-tipo="instagram">Editar</button>
+                    <button class="btn btn-danger btn-sm" data-action="remove" data-id="{{ conta.id }}">Remover</button>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state">
+                <p>Nenhuma conta de Instagram configurada.</p>
+                <button class="btn btn-primary btn-sm" onclick="abrirModalConta()">Adicionar Primeira Conta</button>
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="card mt-4">
+        <h3>Telegram</h3>
+        {% if contas_telegram %}
+            {% for conta in contas_telegram %}
+            <div class="account-item">
+                <div class="account-info">
+                    <h4>{{ conta.bot_nome }}</h4>
+                    <p class="account-type">{% if conta.canal %}Canal: {{ conta.canal }}{% else %}Grupo ou Canal{% endif %}</p>
+                    <span class="badge {% if conta.ativa %}badge-success{% else %}badge-warning{% endif %}">
+                        {% if conta.ativa %}Ativa{% else %}Inativa{% endif %}
+                    </span>
+                </div>
+                <div class="account-actions">
+                    <button class="btn btn-secondary btn-sm" data-action="edit" data-id="{{ conta.id }}" data-tipo="telegram">Editar</button>
+                    <button class="btn btn-danger btn-sm" data-action="remove" data-id="{{ conta.id }}">Remover</button>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state">
+                <p>Nenhum bot do Telegram configurado.</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="card mt-4">
+        <h3>APIs de Afiliado</h3>
+        {% if apis_afiliado %}
+            {% for api in apis_afiliado %}
+            <div class="api-item">
+                <div class="api-info">
+                    <h4>{{ api.nome }}</h4>
+                    <p class="api-status {% if api.ativa %}status-ativa{% else %}status-inativa{% endif %}">
+                        {% if api.ativa %}Ativa{% else %}Desativada{% endif %}
+                    </p>
+                </div>
+                <div class="api-actions">
+                    <button class="btn btn-secondary btn-sm" data-action="test" data-id="{{ api.id }}">Testar</button>
+                    <button class="btn btn-secondary btn-sm" data-action="edit-api" data-id="{{ api.id }}">Editar</button>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state">
+                <p>Nenhuma API de afiliado configurada.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Modal Adicionar/Editar Conta -->
+<div class="modal" id="modal-conta">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="modal-titulo">Adicionar Conta</h3>
+            <span class="close" onclick="fecharModal()">&times;</span>
+        </div>
+        <div class="modal-body">
+            <form id="form-conta">
+                <input type="hidden" id="conta-id" name="conta_id">
+                <div class="form-group">
+                    <label for="tipo-conta">Tipo de Conta:</label>
+                    <select id="tipo-conta" name="tipo" class="form-control">
+                        <option value="instagram">Instagram</option>
+                        <option value="telegram">Telegram</option>
+                        <option value="shopee">Shopee</option>
+                        <option value="lomadee">Lomadee</option>
+                        <option value="awin">Awin</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="nome-conta">Nome da Conta:</label>
+                    <input type="text" id="nome-conta" name="nome" class="form-control" placeholder="Ex: Conta Principal" required>
+                </div>
+                <div class="form-group">
+                    <label for="access-token">Access Token/Token de API:</label>
+                    <input type="password" id="access-token" name="access_token" class="form-control" placeholder="Token de acesso">
+                </div>
+                <div class="form-group">
+                    <label for="channel-id">ID do Canal (Telegram - opcional):</label>
+                    <input type="text" id="channel-id" name="canal" class="form-control" placeholder="@nomedocanal">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="fecharModal()">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.5);
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-content {
+    background-color: var(--light);
+    margin: auto;
+    padding: 20px;
+    border-radius: 8px;
+    width: 90%;
+    max-width: 500px;
+    position: relative;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.modal-header h3 {
+    margin: 0;
+}
+
+.modal-header .close {
+    font-size: 28px;
+    cursor: pointer;
+    color: var(--danger);
+}
+
+.modal-body {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.account-item, .api-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem;
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: 6px;
+    margin-bottom: 0.5rem;
+}
+
+.account-info h4, .api-info h4 {
+    margin: 0 0 0.25rem 0;
+}
+
+.account-actions, .api-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.api-status {
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.status-ativa {
+    color: var(--success);
+}
+
+.status-inativa {
+    color: var(--danger);
+}
+
+.empty-state {
+    padding: 2rem;
+    text-align: center;
+}
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Delegar eventos dos botões
+    document.getElementById('modal-conta')?.addEventListener('click', function(e) {
+        const target = e.target;
+
+        if (target.dataset.action === 'edit') {
+            editarConta(target.dataset.id, target.dataset.tipo);
+        } else if (target.dataset.action === 'remove') {
+            removerConta(target.dataset.id);
+        } else if (target.dataset.action === 'test') {
+            testarApi(target.dataset.id);
+        } else if (target.dataset.action === 'edit-api') {
+            editarApi(target.dataset.id);
+        }
+    });
+});
+
+function abrirModalConta() {
+    const modal = document.getElementById('modal-conta');
+    const titulo = document.getElementById('modal-titulo');
+    titulo.textContent = 'Adicionar Conta';
+    document.getElementById('form-conta').reset();
+    document.getElementById('tipo-conta').value = 'instagram';
+    modal.style.display = 'flex';
+    modal.style.alignItems = 'center';
+}
+
+function fecharModal() {
+    const modal = document.getElementById('modal-conta');
+    modal.style.display = 'none';
+}
+
+function editarConta(id, tipo) {
+    fetch('/api/contas/' + id)
+        .then(response => response.json())
+        .then(function(conta) {
+            var modal = document.getElementById('modal-conta');
+            var titulo = document.getElementById('modal-titulo');
+            titulo.textContent = 'Editar Conta';
+
+            document.getElementById('conta-id').value = conta.id;
+            document.getElementById('tipo-conta').value = tipo;
+            document.getElementById('nome-conta').value = conta.nome || conta.bot_nome || '';
+            document.getElementById('access-token').value = conta.access_token || conta.bot_token || '';
+            document.getElementById('channel-id').value = conta.canal || '';
+
+            modal.style.display = 'flex';
+            modal.style.alignItems = 'center';
+        })
+        .catch(function(error) {
+            console.error('Erro:', error);
+            alert('Erro ao carregar dados da conta');
+        });
+}
+
+function removerConta(id) {
+    if (confirm('Deseja realmente remover esta conta?')) {
+        fetch('/api/contas/' + id, { method: 'DELETE' })
+            .then(function(response) { return response.json(); })
+            .then(function(data) {
+                alert(data.message || 'Conta removida com sucesso!');
+                location.reload();
+            })
+            .catch(function(error) {
+                console.error('Erro:', error);
+                alert('Erro ao remover conta');
+            });
+    }
+}
+
+function testarApi(apiId) {
+    fetch('/api/afiliado/testar?api_id=' + apiId, { method: 'POST' })
+        .then(function(response) { return response.json(); })
+        .then(function(data) {
+            if (data.success) {
+                alert('API conectada com sucesso!');
+            } else {
+                alert('Erro ao conectar API: ' + data.error);
+            }
+        })
+        .catch(function(error) {
+            console.error('Erro:', error);
+            alert('Erro ao testar API');
+        });
+}
+
+function editarApi(apiId) {
+    fetch('/api/afiliado/' + apiId)
+        .then(function(response) { return response.json(); })
+        .then(function(api) {
+            alert('Editar API: ' + api.nome);
+            // Implementar modal de edição da API
+        })
+        .catch(function(error) {
+            console.error('Erro:', error);
+            alert('Erro ao carregar dados da API');
+        });
+}
+
+// Salvar conta do formulário
+document.getElementById('form-conta')?.addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    var id = document.getElementById('conta-id').value;
+    var tipo = document.getElementById('tipo-conta').value;
+    var nome = document.getElementById('nome-conta').value;
+    var accessToken = document.getElementById('access-token').value;
+    var channelId = document.getElementById('channel-id').value;
+
+    var dados = {
+        nome: nome,
+        access_token: accessToken,
+        canal: channelId,
+        tipo: tipo
+    };
+
+    var url = id ? '/api/contas/' + id : '/api/contas';
+    var method = id ? 'PUT' : 'POST';
+
+    fetch(url, {
+        method: method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(dados)
+    })
+    .then(function(response) { return response.json(); })
+    .then(function(data) {
+        alert(data.message || 'Conta salva com sucesso!');
+        fecharModal();
+        location.reload();
+    })
+    .catch(function(error) {
+        console.error('Erro:', error);
+        alert('Erro ao salvar conta');
+    });
+});
+</script>
+{% endblock %}

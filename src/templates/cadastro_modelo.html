@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Modelo Visual{% endblock %}
+{% block page-title %}Modelo Visual da Arte{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>Modelo Visual da Arte</h2>
+    <p class="page-description">Configure o layout visual das imagens dos produtos.</p>
+</div>
+
+<div class="card">
+    <h3>Tipos de arte</h3>
+
+    <div class="art-types">
+        <div class="art-type-card">
+            <div class="art-icon">📱</div>
+            <h4>Stories (9:16)</h4>
+            <p>Formato vertical ideal para Instagram Stories e Reels.</p>
+            <ul>
+                <li>1080 x 1920px</li>
+                <li>Posição superior: imagem do produto</li>
+                <li>Posição inferior: preço e CTA</li>
+            </ul>
+        </div>
+
+        <div class="art-type-card">
+            <div class="art-icon">📄</div>
+            <h4>Feed/Telegram (1:1)</h4>
+            <p>Formato quadrado para posts do Instagram e Telegram.</p>
+            <ul>
+                <li>1080 x 1080px</li>
+                <li>Layout equilibrado em todas as dimensões</li>
+                <li>Ideal para compartilhamento</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="form-actions" style="margin-top: 1.5rem;">
+        <a href="/art-editor?tipo=feed" class="btn btn-primary">🎨 Editar Modelo Feed</a>
+        <a href="/art-editor?tipo=stories" class="btn btn-secondary">📱 Editar Modelo Stories</a>
+    </div>
+</div>
+
+<div class="card mt-4">
+    <h3>Elementos da arte</h3>
+
+    <div class="elements-grid">
+        <div class="element-item">
+            <span class="element-name">Foto do produto</span>
+            <span class="element-desc">Imagem principal do produto</span>
+        </div>
+        <div class="element-item">
+            <span class="element-name">Preço original</span>
+            <span class="element-desc">Valor antes do desconto (riscado)</span>
+        </div>
+        <div class="element-item">
+            <span class="element-name">Preço com desconto</span>
+            <span class="element-desc">Preço atual oferecido</span>
+        </div>
+        <div class="element-item">
+            <span class="element-name">Nome do produto</span>
+            <span class="element-desc">Título do produto</span>
+        </div>
+        <div class="element-item">
+            <span class="element-name">Nome da loja</span>
+            <span class="element-desc">Sítio de onde foi comprado</span>
+        </div>
+    </div>
+</div>
+
+<div class="card mt-4">
+    <h3>Dicas</h3>
+    <ul class="tips-list">
+        <li>Use cores contrastantes para texto e fundo</li>
+        <li>Deixe espaço para leitura em dispositivos pequenos</li>
+        <li>Mantenha a identidade visual consistente</li>
+        <li>Teste a arte gerada com diferentes produtos</li>
+    </ul>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Scripts para configuração do modelo visual
+});
+</script>
+{% endblock %}

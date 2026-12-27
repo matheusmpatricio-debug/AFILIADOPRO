@@ -157,6 +157,16 @@ class CommentConfig:
 
 
 @dataclass
+class TextsConfig:
+    """Textos/legendas configuráveis por canal."""
+    instagram_feed: str = "Novidade na nossa loja! {product_title} - {product_emoji} {product_url}"
+    instagram_stories: str = "OFERTA DO DIA! {product_title} {discount_percent}% OFF 💸"
+    instagram_reels: str = "QUERO MEU PRODUTO! {product_title} - Apenas R${product_price} {product_url}"
+    telegram: str = "📦 *{product_title}*\nPreço: R${product_price} ({discount_percent}% OFF)\n{product_url}\nLink de afiliado 🛒"
+    feed_template: str = "{product_title}\n💰 {discount_percent}% OFF\nPreço: R${product_price}\n{product_url}"
+
+
+@dataclass
 class AppConfig:
     """Configurações gerais do app."""
     app_name: str = "AfiliadoPro Desktop"
@@ -180,6 +190,7 @@ class UserSettings:
     schedule: ScheduleConfig = field(default_factory=ScheduleConfig)
     product_rules: ProductRulesConfig = field(default_factory=ProductRulesConfig)
     comments: CommentConfig = field(default_factory=CommentConfig)
+    texts: TextsConfig = field(default_factory=TextsConfig)
     app: AppConfig = field(default_factory=AppConfig)
 
 

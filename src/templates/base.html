@@ -5,28 +5,287 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}AfiliadoPro{% endblock %}</title>
     <link href="/static/css/main.css" rel="stylesheet">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.7em' font-size='70'%3EA%3C/text%3E%3C/svg%3E">
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>AfiliadoPro</h1>
-            <nav>
-                <a href="/" class="btn btn-secondary">Dashboard</a>
-                <a href="/config" class="btn btn-secondary">Configurações</a>
-                <a href="/art-editor" class="btn btn-primary">Editor de Arte</a>
-                <button class="btn btn-secondary" id="sininho" title="Notificações">
-                    🔔 <span id="sininho-count">0</span>
-                </button>
-            </nav>
-        </header>
-        <main>
-            {% block content %}{% endblock %}
-        </main>
-        <footer>
-            <p>AfiliadoPro Desktop — local, seguro, sem login</p>
-        </footer>
+    <header class="main-header">
+        <div class="header-left">
+            <a href="/" class="logo">AfiliadoPro</a>
+            <button class="btn btn-mobile" id="mobile-menu-toggle" aria-label="Abrir menu">
+                ☰
+            </button>
+        </div>
+
+        <nav class="main-nav" id="main-nav">
+            <!-- Desktop menu -->
+            <div class="nav-container">
+                <!-- Página inicial (botão direto) -->
+                <a href="/" class="nav-item nav-home {% if request.path == '/' %}active{% endif %}">
+                    🏠 Página inicial
+                </a>
+
+                <!-- Menus dropdown -->
+                <div class="dropdown" id="produtos-dropdown">
+                    <button class="nav-item dropdown-toggle">📦 Produtos ▾</button>
+                    <div class="dropdown-menu">
+                        <a href="/produtos/pendentes" class="dropdown-link">Pendentes de aprovação</a>
+                        <a href="/produtos/agendados" class="dropdown-link">Agendados</a>
+                        <a href="/produtos/postados" class="dropdown-link">Já postados</a>
+                        <a href="/produtos/todos" class="dropdown-link">Todos os produtos</a>
+                        <a href="/produtos/cooldown" class="dropdown-link">Em cooldown / bloqueados</a>
+                        <a href="/produtos/buscar" class="dropdown-link">Buscar produtos agora</a>
+                    </div>
+                </div>
+
+                <div class="dropdown" id="cadastro-dropdown">
+                    <button class="nav-item dropdown-toggle">📋 Cadastro ▾</button>
+                    <div class="dropdown-menu">
+                        <a href="/cadastro/manual" class="dropdown-link">Produto manual (colar link)</a>
+                        <a href="/cadastro/contas" class="dropdown-link">Conta / chave de API</a>
+                        <a href="/cadastro/textos" class="dropdown-link">Texto padrão</a>
+                        <a href="/cadastro/modelo" class="dropdown-link">Modelo da arte</a>
+                    </div>
+                </div>
+
+                <div class="dropdown" id="configuracoes-dropdown">
+                    <button class="nav-item dropdown-toggle">⚙️ Configurações ▾</button>
+                    <div class="dropdown-menu">
+                        <a href="/config" class="dropdown-link">Contas</a>
+                        <a href="/config?tab=instagram" class="dropdown-link">Instagram</a>
+                        <a href="/config?tab=telegram" class="dropdown-link">Telegram</a>
+                        <a href="/config?tab=cloudinary" class="dropdown-link">Cloudinary</a>
+                        <a href="/config?tab=schedule" class="dropdown-link">Postagem e agendamento</a>
+                        <a href="/config?tab=rules" class="dropdown-link">Produtos (regras)</a>
+                        <a href="/config?tab=sources" class="dropdown-link">Shopping / fontes</a>
+                        <a href="/config?tab=comments" class="dropdown-link">Comentários</a>
+                        <a href="/config?tab=channels" class="dropdown-link">Canais futuros</a>
+                        <a href="/config?tab=system" class="dropdown-link">Sistema</a>
+                    </div>
+                </div>
+
+                <div class="dropdown" id="relatorios-dropdown">
+                    <button class="nav-item dropdown-toggle">📊 Relatórios ▾</button>
+                    <div class="dropdown-menu">
+                        <a href="/relatorios/publicacoes" class="dropdown-link">Publicações</a>
+                        <a href="/relatorios/comentarios" class="dropdown-link">Comentários e engajamento</a>
+                        <a href="/relatorios/filas" class="dropdown-link">Filas</a>
+                        <a href="/relatorios/cliques" class="dropdown-link">Cliques e vendas</a>
+                    </div>
+                </div>
+
+                <div class="dropdown" id="ajuda-dropdown">
+                    <button class="nav-item dropdown-toggle">❓ Ajuda ▾</button>
+                    <div class="dropdown-menu">
+                        <a href="/ajuda/como-funciona" class="dropdown-link">Como funciona</a>
+                        <a href="/ajuda/tutoriais" class="dropdown-link">Tutoriais das chaves</a>
+                        <a href="/ajuda/sobre" class="dropdown-link">Sobre / versão</a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Right side: status, notifications, queue, exit -->
+        <div class="header-right">
+            <!-- Status indicator -->
+            <div class="status-indicator" id="status-indicator">
+                <span class="status-dot running"></span>
+                <span class="status-text">Rodando</span>
+                <button class="btn btn-sm btn-status" id="pause-btn" title="Pausar">⏸️</button>
+            </div>
+
+            <!-- Notifications sininho -->
+            <div class="notification-bell" id="notification-bell">
+                🔔 <span id="sininho-count">0</span>
+            </div>
+
+            <!-- Queue indicator -->
+            <div class="queue-indicator" id="queue-indicator">
+                📋 <span id="queue-count">0</span>
+            </div>
+
+            <!-- Exit button -->
+            <button class="btn btn-danger btn-exit" id="exit-btn" title="Sair">
+                🚪 Sair
+            </button>
+        </div>
+    </header>
+
+    <!-- Mobile menu overlay -->
+    <div class="mobile-menu-overlay" id="mobile-menu-overlay">
+        <nav class="mobile-menu" id="mobile-menu">
+            <a href="/" class="mobile-nav-item {% if request.path == '/' %}active{% endif %}">🏠 Página inicial</a>
+
+            <details class="mobile-section">
+                <summary>📦 Produtos</summary>
+                <div class="mobile-submenu">
+                    <a href="/produtos/pendentes">Pendentes de aprovação</a>
+                    <a href="/produtos/agendados">Agendados</a>
+                    <a href="/produtos/postados">Já postados</a>
+                    <a href="/produtos/todos">Todos os produtos</a>
+                    <a href="/produtos/cooldown">Em cooldown</a>
+                    <a href="/produtos/buscar">Buscar produtos</a>
+                </div>
+            </details>
+
+            <details class="mobile-section">
+                <summary>📋 Cadastro</summary>
+                <div class="mobile-submenu">
+                    <a href="/cadastro/manual">Produto manual</a>
+                    <a href="/cadastro/contas">Contas/chaves</a>
+                    <a href="/cadastro/textos">Textos padrão</a>
+                    <a href="/cadastro/modelo">Modelo da arte</a>
+                </div>
+            </details>
+
+            <details class="mobile-section">
+                <summary>⚙️ Configurações</summary>
+                <div class="mobile-submenu">
+                    <a href="/config">Contas</a>
+                    <a href="/config?tab=instagram">Instagram</a>
+                    <a href="/config?tab=telegram">Telegram</a>
+                    <a href="/config?tab=rules">Regras</a>
+                    <a href="/config?tab=system">Sistema</a>
+                </div>
+            </details>
+
+            <details class="mobile-section">
+                <summary>📊 Relatórios</summary>
+                <div class="mobile-submenu">
+                    <a href="/relatorios/publicacoes">Publicações</a>
+                    <a href="/relatorios/comentarios">Comentários</a>
+                    <a href="/relatorios/filas">Filas</a>
+                </div>
+            </details>
+
+            <details class="mobile-section">
+                <summary>❓ Ajuda</summary>
+                <div class="mobile-submenu">
+                    <a href="/ajuda/como-funciona">Como funciona</a>
+                    <a href="/ajuda/tutoriais">Tutoriais</a>
+                    <a href="/ajuda/sobre">Sobre</a>
+                </div>
+            </details>
+        </nav>
     </div>
+
+    <main class="page-container">
+        <div class="page-title">
+            <h1>{% block page-title %}{% endblock %}</h1>
+            <div class="breadcrumb">{% block breadcrumb %}{% endblock %}</div>
+        </div>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Notifications dropdown -->
+    <div class="notifications-popup" id="notifications-popup">
+        <div class="notifications-header">
+            <h3>Notificações</h3>
+            <button class="btn-close" onclick="closeNotifications()">✕</button>
+        </div>
+        <div class="notifications-list" id="notifications-list">
+            <!-- Populated by JS -->
+            <p style="color: var(--secondary); padding: 1rem;">Carregando...</p>
+        </div>
+    </div>
+
+    <!-- Exit confirmation modal -->
+    <div class="modal" id="exit-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Encerrar o programa?</h3>
+            </div>
+            <div class="modal-body">
+                <p>O programa será encerrado com segurança. Publicações em andamento serão concluídas ou marcadas como pendentes.</p>
+                <p class="small-text"><small>Este encerramento leva até 5 minutos para finalizar tarefas.</small></p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary">Cancelar</button>
+                <button class="btn btn-danger" id="confirm-exit">Encerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>AfiliadoPro Desktop — local, seguro, sem login</p>
+    </footer>
+
     <script src="/static/js/main.js"></script>
     {% block scripts %}{% endblock %}
+    <script>
+        // Scripts do cabeçalho (menus dropdown + menu mobile)
+        document.addEventListener('DOMContentLoaded', function() {
+            // Mobile menu toggle
+            const mobileToggle = document.getElementById('mobile-menu-toggle');
+            const mobileOverlay = document.getElementById('mobile-menu-overlay');
+            const mobileMenu = document.getElementById('mobile-menu');
+
+            if (mobileToggle) {
+                mobileToggle.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    mobileOverlay.classList.add('active');
+                    mobileMenu.classList.add('active');
+                });
+            }
+
+            if (mobileOverlay) {
+                // Clicar fora do menu fecha
+                mobileOverlay.addEventListener('click', function(e) {
+                    if (e.target === mobileOverlay) {
+                        closeMobileMenu();
+                    }
+                });
+            }
+
+            // Dropdown handlers (desktop): clique abre/fecha
+            document.querySelectorAll('.dropdown .dropdown-toggle').forEach(toggle => {
+                toggle.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const drop = toggle.closest('.dropdown');
+                    const wasOpen = drop.classList.contains('open');
+                    closeAllDropdowns();
+                    if (!wasOpen) drop.classList.add('open');
+                });
+            });
+
+            // Fechar dropdowns ao clicar fora
+            document.addEventListener('click', function(e) {
+                if (!e.target.closest('.dropdown')) {
+                    closeAllDropdowns();
+                }
+            });
+
+            // ESC fecha menus e popups
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    closeAllDropdowns();
+                    closeMobileMenu();
+                    if (typeof closeNotifications === 'function') closeNotifications();
+                    const modal = document.getElementById('exit-modal');
+                    if (modal) modal.classList.remove('active');
+                }
+            });
+
+            // Botões do modal de sair
+            const cancelBtn = document.querySelector('#exit-modal .btn-secondary');
+            if (cancelBtn) {
+                cancelBtn.addEventListener('click', function() {
+                    document.getElementById('exit-modal').classList.remove('active');
+                });
+            }
+        });
+
+        function closeAllDropdowns() {
+            document.querySelectorAll('.dropdown').forEach(d => d.classList.remove('open'));
+        }
+
+        function closeMobileMenu() {
+            const overlay = document.getElementById('mobile-menu-overlay');
+            const menu = document.getElementById('mobile-menu');
+            if (overlay) overlay.classList.remove('active');
+            if (menu) menu.classList.remove('active');
+        }
+    </script>
 </body>
 </html>

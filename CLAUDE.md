@@ -65,6 +65,47 @@ Um arquivo por sistema, para a pessoa só dar dois cliques. Fluxo:
 
 1. Verificar requisitos instalados/atualizados (Python e dependências);
    instalar/atualizar o que faltar (ambiente virtual do projeto).
+   **Python ausente nunca é erro final nem tarefa manual do usuário**
+   (decisão de 27/12/2026, depois de o launcher parar em "Python nao
+   encontrado"): o inicializador instala tudo sozinho, sem exigir
+   administrador e sem depender de PATH atualizado na janela aberta.
+   - Versão alvo do projeto: **Python 3.12** em `.venv/` próprio.
+     Se `.venv` já existe e o Python dele responde e é compatível,
+     usar direto (segunda abertura rápida, sem reinstalar nada).
+   - Motor de bootstrap: **uv** (Astral). Se `uv` não existir,
+     instalar pela fonte oficial, por usuário: Windows via PowerShell
+     `irm https://astral.sh/uv/install.ps1 | iex` (ExecutionPolicy
+     Bypass só naquele processo) ou `winget install --id=astral-sh.uv
+     -e`; Linux/macOS via `curl -LsSf https://astral.sh/uv/install.sh
+     | sh`. Depois chamar o `uv` pelo **caminho absoluto**
+     (`%USERPROFILE%\.local\bin\uv.exe` ou `~/.local/bin/uv`), nunca
+     confiar que o PATH da janela já enxerga a instalação nova.
+   - Com uv: `uv python install 3.12`, criar/reparar `.venv` com esse
+     Python e instalar as dependências (`uv sync` se houver
+     pyproject/lock; senão `uv pip install -r requirements.txt` no
+     venv). Só reinstalar dependências quando o arquivo de
+     dependências/lock mudar (guardar hash) ou o venv estiver quebrado.
+   - Fallbacks, nesta ordem, se o uv falhar: Python do sistema
+     compatível (>= 3.10, testando `py -3`, `python` e `python3` e
+     ignorando o atalho falso da Microsoft Store); no Windows,
+     `winget install --id Python.Python.3.12 -e --silent
+     --accept-source-agreements --accept-package-agreements` e, em
+     último caso, instalador oficial do python.org silencioso por
+     usuário (`InstallAllUsers=0 PrependPath=1 Include_pip=1`),
+     relendo o PATH do registro e procurando o executável nos caminhos
+     padrão antes de desistir. Linux/macOS: gerenciador do sistema
+     (apt/dnf/pacman/brew) só como fallback — pode pedir senha de
+     administrador, e a tela deve avisar isso antes.
+   - Primeira instalação precisa de internet: avisar em português
+     simples ("instalando o Python automaticamente, pode levar alguns
+     minutos"), mostrar progresso e gravar log em
+     `logs/inicializacao-<data>.log`. Tentar de novo uma vez em falha
+     de rede. Só depois de **todas** as tentativas automáticas
+     falharem mostrar erro, com a causa, o caminho do log e o link
+     manual como último recurso.
+   - Funcionar com espaços/acentos no caminho da pasta e em
+     x64/ARM; nunca apagar `CONFIG/`, `DATABASE/` ou `BACKUPS/` ao
+     reparar venv/Python.
 2. Perguntar se deseja verificar atualizações do código (**S** = sim,
    **N** = não).
 3. Se sim: verificar nova release no GitHub (`.zip` só com código),
@@ -87,7 +128,17 @@ Um arquivo por sistema, para a pessoa só dar dois cliques. Fluxo:
   Preencher qualquer conta é opcional.
 - **Sininho de notificações**: erros e eventos específicos aparecem ali,
   não só no terminal.
+- **Botão Sair na barra do topo**: mesmo encerramento seguro do
+  Ctrl+C (ver seção de encerramento), fechando o processo e a janela
+  do terminal por completo. Confirmação rápida antes de encerrar.
 - Responsiva (adaptar à resolução da tela). Simples > bonita.
+- **Layout e menus**: seguir o `MAPA-INTERFACE.md` (barra fixa no topo
+  em largura total, botão Página inicial, menus com dropdown ao passar
+  o mouse — Produtos, Cadastro, Configurações, Relatórios, Ajuda —,
+  status/sininho/fila à direita). Construir o esqueleto completo de
+  telas desde o início, mesmo vazias. Canais de publicação são
+  genéricos (hoje Instagram feed/Stories e Telegram; WhatsApp e
+  outras redes entram no futuro como canal novo, sem redesenhar).
 
 ### Mini editor visual da arte
 
@@ -117,6 +168,26 @@ link no painel e cola no programa; o programa monta arte/legenda e
 publica): Mercado Livre, Magalu direto, LTK, SHEIN. Nunca automatizar
 a geração de link dessas plataformas por meios não oficiais.
 
+Cadastro manual é **colar o link e o sistema puxar o resto**: resolver
+o link colado e extrair título, foto, preço atual, preço
+original/desconto e loja dos metadados públicos da página do produto,
+montando prévia de arte/legenda para o usuário só conferir (campos
+preenchidos e editáveis). Manter o link de afiliado original intacto.
+Só metadados públicos, sem login nem scraping logado; se a extração
+falhar, abrir os campos para completar à mão sem perder o link.
+
+Conversão de link comum em link próprio só é permitida pela API
+oficial da fonte configurada (ex.: Shopee, Lomadee ou Awin, quando a
+loja/produto for elegível): resolver o link, identificar loja/produto
+e gerar um novo link rastreado da conta do usuário, mostrando o link
+resultante para conferência. Se o link colado já for de afiliado do
+usuário, mantê-lo intacto e não embrulhar de novo. Em plataformas sem
+API pública de afiliado (Mercado Livre, Magalu direto, LTK, SHEIN),
+**não prometer conversão**: avisar que é preciso colar o link de
+afiliado gerado no painel; publicar com link comum só após confirmação
+explícita de que ele não pagará comissão. Nunca alterar parâmetros de
+link de terceiro por conta própria para simular conversão.
+
 ### Regras de escolha de produto (tudo configurável na interface)
 
 - Lojas onde buscar: selecionáveis, ou todas as configuradas.
@@ -141,8 +212,10 @@ Tabelas mínimas (expandir conforme necessário):
 - `publications`: produto, canal (`feed`/`stories`/`telegram`/`reels`),
   data/hora, ID retornado pela API, preço na postagem,
   estado (`pendente`/`publicado`/`falhou`).
-- `posts`: posts do Instagram monitorados (ID, produto vinculado,
-  data de publicação, última verificação, último comentário visto).
+- `posts`: posts/Reels do Instagram monitorados (ID, permalink,
+  produto vinculado ou tipo de destino — `produto`/`telegram` —,
+  palavra-chave, texto/link que a DM deve enviar, data de publicação,
+  última verificação, último comentário visto).
 - `comments`: comentários vistos e estado da resposta
   (curtido/respondido/DM enviada, datas) — nunca responder duas vezes.
 - `notifications`: itens do sininho.
@@ -185,6 +258,43 @@ Tabelas mínimas (expandir conforme necessário):
 - Reels: container `media_type=REELS`, MP4/MOV H.264/HEVC, AAC,
   23–60 fps, 9:16 recomendado, 3 s–15 min, até 300 MB;
   `cover_url` e `share_to_feed` opcionais; aguardar `FINISHED`.
+
+### Reel manual (página própria na interface)
+
+Reel não nasce de busca automática de produto: o usuário fornece o
+vídeo. Página **Cadastro → Reel manual (enviar vídeo)**:
+
+1. Arrastar/selecionar o vídeo, com prévia e validação de formato,
+   duração, tamanho e proporção antes de aceitar; capa (frame ou
+   imagem), legenda a partir de texto padrão editável, opção
+   `share_to_feed` e publicar agora ou agendar.
+2. Escolher o destino da palavra-chave:
+   - **Com produto**: colar o link do produto. O programa identifica
+     a loja, puxa os metadados e, quando a fonte oficial permitir,
+     converte para o link de afiliado do usuário (ver regra de
+     conversão acima); se já for link dele, mantém intacto; se a
+     plataforma não tiver API, pede o link de afiliado gerado no
+     painel. Mostrar produto, preço e link final para conferência
+     antes de publicar.
+   - **Sem produto**: a DM envia o **link público do canal do
+     Telegram** configurado (palavra-chave própria configurável,
+     ex.: "CANAL", ou a mesma "QUERO").
+3. Publicar pela API (conta no limite de posts via API), gravando
+   estado pendente→publicado para nunca duplicar em caso de falha ou
+   fechamento no meio; falha de processamento pode ser tentada de
+   novo sem republicar o que já saiu.
+4. Ao confirmar a publicação, gravar ID/permalink e **entrar
+   automaticamente no monitor de comentários**, na mesma fila FIFO
+   dos posts de feed, com produto/destino, palavra-chave e link da DM
+   salvos (snapshot). Reel com produto conta como publicação do canal
+   `reels` para cooldown/histórico, sem bloquear feed/Stories/Telegram.
+5. Vídeo aguardando publicação fica em `TEMP/` (fora de backup e do
+   Git); depois de publicado, retenção configurável e limpeza pela
+   mesma regra de TEMP.
+6. Também permitir vincular um Reel **já publicado manualmente**:
+   colar o permalink, localizar a mídia na própria conta e associar
+   produto ou destino Telegram para entrar no monitoramento sem
+   republicar nada.
 - **Token de longa duração dura 60 dias.** A partir do **dia 45**,
   tentar renovar automaticamente pela API: sucesso = só aviso no
   sininho; falha = notificar a partir de **10 dias restantes**.
@@ -232,8 +342,9 @@ Tabelas mínimas (expandir conforme necessário):
   à noite.
 - Consultar **só comentários ainda não respondidos**; comentários
   antigos ou já respondidos não são reconferidos.
-- Ação ao detectar a palavra-chave: curtir + responder publicamente +
-  **DM privada com o link** (private reply pelo ID do comentário).
+- Ação ao detectar a palavra-chave do post/Reel: curtir + responder
+  publicamente + **DM privada com o link salvo daquele post**
+  (produto ou canal do Telegram; private reply pelo ID do comentário).
 - **Regra dura da Meta**: 1 DM por comentário, enviada até **7 dias
   após o comentário** (o prazo conta do comentário, não do post).
   Depois, só continua se a pessoa responder (janela de 24 h).

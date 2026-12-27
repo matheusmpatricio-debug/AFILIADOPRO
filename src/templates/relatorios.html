@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block title %}Relatórios - {{ tipo }}{% endblock %}
+{% block page-title %}Relatórios - {{ tipo }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>Relatórios</h2>
+    <div class="breadcrumb">
+        <a href="/relatorios/publicacoes">Publicações</a>
+        <a href="/relatorios/comentarios">Comentários</a>
+        <a href="/relatorios/filas">Filas</a>
+        <a href="/relatorios/cliques">Cliques</a>
+    </div>
+</div>
+
+<div class="reports-grid">
+    {% if tipo == "publicacoes" %}
+    <div class="card">
+        <h3>Relatório de Publicações</h3>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h4>{{ dados|length }}</h4>
+                <p>Total de publicações</p>
+            </div>
+        </div>
+
+        {% if dados and dados|length > 0 %}
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Data</th>
+                        <th>Produto</th>
+                        <th>Loja</th>
+                        <th>Canal</th>
+                        <th>Preço</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for pub in dados %}
+                    <tr>
+                        <td>{{ pub.publicado_em or pub.published_at or ''|truncate(10) }}</td>
+                        <td>{{ pub.produto or pub.title }}</td>
+                        <td>{{ pub.loja or pub.store }}</td>
+                        <td>{{ pub.canal or pub.channel }}</td>
+                        <td>R$ {{ (pub.preco or pub.price_at_publication or 0)|round(2) }}</td>
+                        <td><span class="badge badge-{{ 'success' if pub.status == 'publicado' else 'warning' }}">{{ pub.status }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted">Nenhuma publicação encontrada.</p>
+        {% endif %}
+    </div>
+
+    {% elif tipo == "comentarios" %}
+    <div class="card">
+        <h3>Relatório de Comentários</h3>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h4>{{ dados.total_comentarios or 0 }}</h4>
+                <p>Total de comentários</p>
+            </div>
+            <div class="stat-card">
+                <h4>{{ dados.total_posts_com_comentarios or 0 }}</h4>
+                <p>Posts com comentários</p>
+            </div>
+            <div class="stat-card">
+                <h4>{{ dados.media_comentarios_por_post or 0 }}</h4>
+                <p>Média por post</p>
+            </div>
+        </div>
+
+        {% if dados.top_produtos and dados.top_produtos|length > 0 %}
+        <h4>Produtos com mais engajamento</h4>
+        <div class="channel-stats">
+            {% for produto in dados.top_produtos %}
+            <div class="channel-stat">
+                <span>{{ produto.titulo or produto.title }}</span>
+                <span class="badge">{{ produto.num_comentarios or 0 }} comentários</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+
+    {% elif tipo == "filas" %}
+    <div class="card">
+        <h3>Status das Filas</h3>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h4>{{ dados.tamanho or 0 }}</h4>
+                <p>Posts na fila de verificação</p>
+            </div>
+            <div class="stat-card">
+                <h4>{{ dados.verificacoes_por_dia or 0 }}</h4>
+                <p>Verificações/dia estimadas</p>
+            </div>
+            <div class="stat-card">
+                <h4>{{ dados.tempo_estimado_em_dias or 0 }} dias</h4>
+                <p>Tempo para esvaziar</p>
+            </div>
+        </div>
+
+        <div class="queue-info">
+            <p><strong>Status:</strong> {{ "🟢 Ativo" if dados.tamanho and dados.tamanho > 0 else "🔴 Sem itens na fila" }}</p>
+            <p><strong>Média de idade:</strong> {{ dados.media_idade_dias or 0 }} dias</p>
+        </div>
+    </div>
+
+    {% elif tipo == "cliques" %}
+    <div class="card">
+        <h3>Relatório de Cliques</h3>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h4>{{ dados.total_cliques or 0 }}</h4>
+                <p>Total de cliques</p>
+            </div>
+        </div>
+
+        {% if dados.fontes and dados.fontes|length > 0 %}
+        <h4>Por fonte</h4>
+        <div class="source-stats">
+            {% for fonte in dados.fontes %}
+            <div class="source-stat">
+                <span class="source-name">{{ fonte.nome if fonte.nome else fonte.name }}</span>
+                <span class="source-cliques">{{ fonte.cliques or 0 }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-muted">Dados de cliques serão carregados em atualizações futuras.</p>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+<div class="card mt-4">
+    <h3>Ações</h3>
+    <button class="btn btn-primary">Exportar relatório (CSV)</button>
+    <button class="btn btn-secondary">Atualizar dados</button>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Scripts para atualização de relatórios
+});
+</script>
+{% endblock %}

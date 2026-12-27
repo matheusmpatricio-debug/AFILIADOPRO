@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Produtos - {{ section }}{% endblock %}
+{% block page-title %}Produtos - {{ section }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>Lista de produtos</h2>
+    <div class="header-actions">
+        <a href="/cadastro/manual" class="btn btn-primary">➕ Novo Produto</a>
+    </div>
+</div>
+
+<div class="search-section">
+    <form method="get" action="/produtos/{{ section }}" class="search-form">
+        <input type="text" name="q" placeholder="Buscar produtos..." value="{{ request.args.get('q', '') }}" class="search-input">
+        <button type="submit" class="btn btn-secondary">🔍 Buscar</button>
+    </form>
+</div>
+
+<div class="products-grid">
+    {% if produtos %}
+        {% for produto in produtos %}
+        <div class="product-card">
+            {% if produto.image_url %}
+            <div class="product-image">
+                <img src="{{ produto.image_url }}" alt="{{ produto.title }}">
+            </div>
+            {% endif %}
+            <div class="product-info">
+                <h3 class="product-title">{{ produto.title }}</h3>
+                <p class="product-store">{{ produto.store }}</p>
+                {% if produto.current_price %}
+                <p class="product-price">
+                    {% if produto.original_price and produto.original_price > 0 %}
+                    <span class="price-original">R$ {{ "{:.2f}".format(produto.original_price) }}</span>
+                    <span class="price-current">R$ {{ "{:.2f}".format(produto.current_price) }}</span>
+                    {% else %}
+                    <span class="price-only">R$ {{ "{:.2f}".format(produto.current_price) }}</span>
+                    {% endif %}
+                </p>
+                {% endif %}
+                {% if produto.discount_percent %}
+                <span class="discount-badge">{{ produto.discount_percent|round(0) }}% OFF</span>
+                {% endif %}
+                <a href="{{ produto.url }}" target="_blank" class="product-link">Ver produto →</a>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-state">
+            <p>Nenhum produto encontrado.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Ajustar altura da grade de produtos
+    const productsGrid = document.querySelector('.products-grid');
+});
+</script>
+{% endblock %}

@@ -119,6 +119,18 @@ CREATE TABLE IF NOT EXISTS settings (
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+-- Contas de redes sociais e APIs de afiliado
+CREATE TABLE IF NOT EXISTS accounts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    tipo TEXT NOT NULL,
+    nome TEXT NOT NULL,
+    access_token TEXT,
+    canal TEXT,
+    ativa INTEGER DEFAULT 1,
+    configurado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(tipo, nome)
+);
+
 -- Índices
 CREATE INDEX IF NOT EXISTS idx_products_source_id ON products(source, source_id);
 CREATE INDEX IF NOT EXISTS idx_publications_status ON publications(status);
@@ -126,6 +138,7 @@ CREATE INDEX IF NOT EXISTS idx_posts_queue ON posts(is_active, queue_position)
     WHERE is_active = 1;
 CREATE INDEX IF NOT EXISTS idx_comments_pending ON comments(keyword_matched)
     WHERE keyword_matched = 1 AND (liked = 0 OR replied_publicly = 0 OR dm_sent = 0);
+CREATE INDEX IF NOT EXISTS idx_accounts_tipo ON accounts(tipo);
 
 -- Versão inicial
 INSERT OR IGNORE INTO schema_version(version) VALUES (1);
@@ -461,6 +474,17 @@ def get_unread_notifications(conn: Optional[sqlite3.Connection] = None) -> list:
 def mark_notification_read(conn: sqlite3.Connection, notification_id: int) -> None:
     conn.execute("UPDATE notifications SET read = 1 WHERE id = ?",
                  (notification_id,))
+
+
+def count_pending_publications() -> int:
+    """Retorna contagem de publicações com status pendente."""
+    conn = get_connection()
+    try:
+        cursor = conn.execute("SELECT COUNT(*) as t FROM publications WHERE status = 'pendente'")
+        row = cursor.fetchone()
+        return row["t"] if row else 0
+    finally:
+        conn.close()
 
 
 if __name__ == "__main__":
